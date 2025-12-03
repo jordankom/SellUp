@@ -1,0 +1,53 @@
+# ============================================
+# Node.js & Express Project - .gitignore
+# ============================================
+
+# --- Node modules ---
+node_modules/
+
+# --- Logs ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# --- Environment variables ---
+.env
+.env.local
+.env.*.local
+
+# --- SQLite database files ---
+server/db/database.sqlite
+server/db/database.sqlite-journal
+server/db/*.db
+server/db/*.db-journal
+
+# --- Build / Output ---
+dist/
+build/
+
+# --- System files ---
+.DS_Store
+Thumbs.db
+
+# --- Editor folders ---
+.vscode/
+.idea/
+*.iml
+
+# --- Temporary files ---
+*.tmp
+*.swp
+*.swo
+
+# --- OS metadata ---
+ehthumbs.db
+Desktop.ini
+
+# --- Nodemon reload files ---
+nodemon.json
+
+# --- Optional: ignore compiled css if using SASS ---
+/public/css/

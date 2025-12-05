@@ -11,23 +11,142 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     line-height: 1.6;
     color: #333;
-    background: linear-gradient(135deg, #4ade80 0%, #22c55e 50%, #16a34a 100%);
+    background: linear-gradient(135deg, #4adec8 0%, rgba(194, 201, 202, 0.46) 50%, #c2c5ca 100%);
     min-height: 100vh;
-    padding: 20px;
+    /*padding: 20px;*/
+    margin: 0;
+    padding-top: 60px;
 }
 
+/* ✅ HEADER */
 header {
-    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 16px 24px;
+    background: #0f172a; /* bleu foncé */
     color: white;
-    margin-bottom: 40px;
-    padding: 30px 20px;
 }
 
-header h1 {
-    font-size: 2.5rem;
-    margin-bottom: 10px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+/* Groupe titre + sous-titre */
+header h1,
+header .subtitle {
+    margin: 0;
 }
+
+/* Petit espacement vertical titre/sous-titre */
+header h1 {
+    font-size: 1.5rem;
+}
+
+.subtitle {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+/* ✅ ZONE AUTH À DROITE */
+.auth-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* LABEL UTILISATEUR */
+.auth-user-label {
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+/* BOUTONS AUTH */
+.btn-auth {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.btn-auth:hover {
+    background: #1d4ed8;
+}
+
+/* ✅ CACHER DES ÉLÉMENTS */
+.hidden {
+    display: none !important;
+}
+/* === HEADER FULL WIDTH FIXE EN HAUT === */
+header {
+    position: fixed;          /* collé en haut de la fenêtre */
+    top: 0;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+    height: 70px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 24px;
+
+    background: #0f172a;      /* ton fond bleu foncé */
+    color: white;
+
+    z-index: 1000;
+}
+
+/* Titre + sous-titre dans le header */
+header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+header .subtitle {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+/* Zone de droite : label + boutons */
+.auth-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-user-label {
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+/* Boutons Se connecter / Se déconnecter */
+.btn-auth {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.btn-auth:hover {
+    background: #1d4ed8;
+}
+
+/* Classe utilitaire pour masquer un élément */
+.hidden {
+    display: none !important;
+}
+
 
 .subtitle {
     font-size: 1.1rem;
@@ -45,6 +164,9 @@ main {
     padding: 25px;
     margin-bottom: 30px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-top: 24px;
+
+
 }
 
 .filters-section h2 {
@@ -331,3 +453,60 @@ main {
     margin-bottom: 0.5rem;
 }
 
+/*pour le login*/
+/* ✅ CENTRAGE DU PANNEAU DE LOGIN AU MILIEU DE L'ÉCRAN */
+#login-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 100%;
+    max-width: 380px;
+
+    background: white;
+    padding: 24px 28px;
+    border-radius: 12px;
+
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+
+    z-index: 2000;
+}
+
+/* Titre */
+#login-panel h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Champs */
+.login-form .form-group {
+    margin-bottom: 14px;
+}
+
+.login-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+}
+
+/* Boutons */
+.login-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+.login-actions button {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}

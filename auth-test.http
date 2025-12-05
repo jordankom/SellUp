@@ -1,0 +1,51 @@
+### ✅ TEST INSCRIPTION - CAS OK
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "user1@example.com",
+  "password": "motdepasse123",
+  "username": "User1"
+}
+
+### ❌ TEST EMAIL DÉJÀ UTILISÉ
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "user1@example.com",
+  "password": "test123",
+  "username": "User1bis"
+}
+
+### ❌ TEST CHAMPS MANQUANTS
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": "",
+  "username": ""
+}
+
+### ✅ TEST LOGIN - CAS OK
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user1@example.com",
+  "password": "motdepasse123"
+}
+
+### ✅ TEST LOGIN - CAS NOK
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user1@example.com",
+  "password": "motdepass123"
+}
+
+### ✅ PROFIL UTILISATEUR CONNECTÉ (ROUTE PROTÉGÉE)
+GET http://localhost:3000/api/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiZW1haWwiOiJ1c2VyMUBleGFtcGxlLmNvbSIsInVzZXJuYW1lIjoiVXNlcjEiLCJpYXQiOjE3NjQ5NDAwMjIsImV4cCI6MTc2NDk0MzYyMn0.Uwhxzd5rCx59EeLFdsbcr9m8GKiIYpKBEhZqO7RdEec

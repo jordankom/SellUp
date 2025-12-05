@@ -4,6 +4,191 @@
 const API_BASE_URL = "/api";
 let allAnnonces = []; // Stocke toutes les annonces chargées
 
+//  État d'authentification
+let authState = {
+    user: null,
+    accessToken: null,
+    refreshToken: null,
+};
+
+// Sauvegarde l'état d'auth dans localStorage
+function saveAuthState() {
+    localStorage.setItem("authState", JSON.stringify(authState));
+}
+
+// Charge l'état d'auth depuis localStorage
+function loadAuthState() {
+    const raw = localStorage.getItem("authState");
+    if (!raw) return;
+
+    try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.accessToken && parsed.user) {
+            authState = parsed;
+        }
+    } catch (e) {
+        console.warn("Impossible de parser authState depuis localStorage");
+    }
+}
+
+// Efface l'état d'auth
+function clearAuthState() {
+    authState = {
+        user: null,
+        accessToken: null,
+        refreshToken: null,
+    };
+    localStorage.removeItem("authState");
+}
+
+function updateAuthUI() {
+    const userLabel = document.getElementById("auth-user-label");
+    const loginBtn = document.getElementById("login-button");
+    const logoutBtn = document.getElementById("logout-button");
+
+    if (!userLabel || !loginBtn || !logoutBtn) return;
+
+    if (authState.user) {
+        userLabel.textContent = `Connecté en tant que ${authState.user.username}`;
+        loginBtn.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+    } else {
+        userLabel.textContent = "Non connecté";
+        loginBtn.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+    }
+}
+
+function openLoginPanel() {
+    const loginPanel = document.getElementById("login-panel");
+    const loginError = document.getElementById("login-error");
+    const loginForm = document.getElementById("login-form");
+
+    if (!loginPanel) return;
+
+    // Reset du formulaire
+    loginForm?.reset();
+    if (loginError) {
+        loginError.textContent = "";
+        loginError.classList.add("hidden");
+    }
+
+    loginPanel.classList.remove("hidden");
+
+    // On cache le reste de la page
+    const filterSection = document.getElementById("filter");
+    const listContainer = document.getElementById("annonces-container");
+    const detailSection = document.getElementById("annonce-detail");
+
+    filterSection?.classList.add("hidden");
+    listContainer?.classList.add("hidden");
+    detailSection?.classList.add("hidden");
+}
+
+function closeLoginPanel() {
+    const loginPanel = document.getElementById("login-panel");
+    if (!loginPanel) return;
+    loginPanel.classList.add("hidden");
+
+    //  On ré-affiche la liste et les filtres
+    const filterSection = document.getElementById("filter");
+    const listContainer = document.getElementById("annonces-container");
+    const detailSection = document.getElementById("annonce-detail");
+
+    filterSection?.classList.remove("hidden");
+    listContainer?.classList.remove("hidden");
+    // on reste en mode liste par défaut
+    detailSection?.classList.add("hidden");
+}
+
+async function handleLoginSubmit(event) {
+    event.preventDefault();
+
+    const emailInput = document.getElementById("login-email");
+    const passwordInput = document.getElementById("login-password");
+    const errorEl = document.getElementById("login-error");
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (!email || !password) {
+        errorEl.textContent = "Veuillez remplir tous les champs.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+
+    try {
+        errorEl.classList.add("hidden");
+        errorEl.textContent = "";
+
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email, password }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            const msg = data.message || "Erreur de connexion.";
+            errorEl.textContent = msg;
+            errorEl.classList.remove("hidden");
+            return;
+        }
+
+        // On stocke les infos en mémoire
+        authState.user = data.user;
+        authState.accessToken = data.accessToken;
+        authState.refreshToken = data.refreshToken;
+
+        saveAuthState();
+        updateAuthUI();
+        closeLoginPanel();
+    } catch (error) {
+        console.error("Erreur lors du login:", error);
+        errorEl.textContent = "Erreur réseau ou serveur.";
+        errorEl.classList.remove("hidden");
+    }
+}
+
+function initAuth() {
+    // 1. Charger l'état depuis localStorage
+    loadAuthState();
+
+    // 2. Mettre à jour l'UI
+    updateAuthUI();
+
+    const loginBtn = document.getElementById("login-button");
+    const logoutBtn = document.getElementById("logout-button");
+    const loginCancelBtn = document.getElementById("login-cancel");
+    const loginForm = document.getElementById("login-form");
+
+    // Ouvrir le panneau de login
+    loginBtn?.addEventListener("click", () => {
+        navigateTo("/login");   // change l’URL + appelle router()
+    });
+
+
+    // Annuler
+    logoutBtn?.addEventListener("click", () => {
+        clearAuthState();
+        updateAuthUI();
+        navigateTo("/");        // retour à la page d’accueil
+    });
+
+
+    // Soumission du formulaire
+    loginForm?.addEventListener("submit", handleLoginSubmit);
+
+    // Déconnexion
+    logoutBtn?.addEventListener("click", () => {
+        clearAuthState();
+        updateAuthUI();
+    });
+}
+
 // Fonction pour formater la date
 function formatDate(dateString) {
     const date = new Date(dateString);
@@ -312,6 +497,7 @@ function initAnnonceClick() {
 // Change l'URL sans recharger la page
 function navigateTo(url) {
     history.pushState({}, "", url);
+    router();
 }
 
 // Charger les annonces au chargement de la page
@@ -320,29 +506,56 @@ document.addEventListener("DOMContentLoaded", () => {
     initFilters();
     initAnnonceClick();
     initBackButton();
+    initAuth();
 });
 
 // ✅ Gérer le bouton précédent/suivant du navigateur
 window.addEventListener("popstate", () => {
+    router();
+});
+
+function router() {
     const path = window.location.pathname;
 
-    // Si on revient à /
-    if (path === "/") {
-        document.getElementById("annonce-detail").classList.add("hidden");
-        document.getElementById("annonces-container").classList.remove("hidden");
+    const filterSection = document.getElementById("filter");
+    const listContainer = document.getElementById("annonces-container");
+    const detailSection = document.getElementById("annonce-detail");
+    const loginPanel = document.getElementById("login-panel");
 
-        const filterSection = document.getElementById("filter");
-        filterSection.classList.remove("hidden");
+    // On commence par tout cacher
+    filterSection?.classList.add("hidden");
+    listContainer?.classList.add("hidden");
+    detailSection?.classList.add("hidden");
+    loginPanel?.classList.add("hidden");
 
+    // 1️⃣ Route détail : /annonces/123
+    const match = path.match(/^\/annonces\/(\d+)$/);
+    if (match) {
+        const annonceId = match[1];
+        showAnnonceDetail(annonceId);      // dedans, on peux ré-afficher detailSection
+        return;
     }
 
-    // Si on revient sur /annonces/ID
-    // const match = path.match(/^\/annonces\/(\d+)$/);
-    // if (match) {
-    //     const annonceId = match[1];
-    //     showAnnonceDetail(annonceId);
-    // }
-});
+    // 2️⃣ Route login : /login
+    if (path === "/login") {
+        loginPanel?.classList.remove("hidden");  // on affiche uniquement le login
+        return;
+    }
+
+    // 3️⃣ Routes accueil : "/" ou "/annonces"
+    if (path === "/" || path === "/annonces") {
+        filterSection?.classList.remove("hidden");
+        listContainer?.classList.remove("hidden");
+
+        displayAnnonces(allAnnonces);
+        return;
+    }
+
+    // 4️⃣ Routes inconnues (optionnel)
+    listContainer?.classList.remove("hidden");
+    listContainer.innerHTML = "<p>Page introuvable</p>";
+}
+
 
 
 

@@ -295,3 +295,39 @@ main {
     }
 }
 
+/*page detail*/
+/* Cache un élément */
+.hidden {
+    display: none;
+}
+
+/* Conteneur de la page de détail */
+.annonce-detail {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Bouton retour */
+.btn-back {
+    margin-bottom: 1rem;
+    border: none;
+    background: #eee;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-back:hover {
+    background: #ddd;
+}
+
+/* Titre détail */
+.annonce-detail-title {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+}
+

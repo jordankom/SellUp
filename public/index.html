@@ -16,7 +16,7 @@
         <div id="loading" class="loading">Chargement des annonces...</div>
         <div id="error" class="error" style="display: none;"></div>
         
-        <div class="filters-section">
+        <div id="filter" class="filters-section">
             <h2>🔍 Filtrer les annonces</h2>
             <div class="filters-grid">
                 <div class="filter-group">
@@ -58,6 +58,12 @@
         
         <div id="annonces-container" class="annonces-container"></div>
     </main>
+
+    <!-- Page de détail d'une annonce (cachée par défaut) -->
+    <section id="annonce-detail" class="annonce-detail hidden">
+        <button id="back-to-list" class="btn-back">← Retour aux annonces</button>
+        <div id="annonce-detail-content"></div>
+    </section>
 
     <script src="app.js"></script>
 </body>

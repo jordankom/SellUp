@@ -2,14 +2,63 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Groupe11 - Projet Enchères</title>
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+    <header>
+        <h1>🏷️ Annonces</h1>
+        <p class="subtitle">Découvrez nos annonces disponibles</p>
+    </header>
 
-<h1>Bienvenue sur notre projet d'enchères</h1>
-<p>Frontend opérationnel ✔️</p>
+    <main>
+        <div id="loading" class="loading">Chargement des annonces...</div>
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div class="filters-section">
+            <h2>🔍 Filtrer les annonces</h2>
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="search-input">Recherche</label>
+                    <input type="text" id="search-input" placeholder="Titre ou description..." />
+                </div>
+                
+                <div class="filter-group">
+                    <label for="status-filter">Statut</label>
+                    <select id="status-filter">
+                        <option value="">Tous les statuts</option>
+                        <option value="en_cours">En cours</option>
+                        <option value="vendu">Vendu</option>
+                        <option value="archive">Archivé</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="price-max">Prix maximum (€)</label>
+                    <input type="number" id="price-max" placeholder="Prix max..." min="0" step="0.01" />
+                </div>
+                
+                <div class="filter-group">
+                    <label for="category-filter">Catégorie</label>
+                    <input type="text" id="category-filter" placeholder="Nom de catégorie..." />
+                </div>
+                
+                <div class="filter-group">
+                    <label for="city-filter">Ville</label>
+                    <input type="text" id="city-filter" placeholder="Nom de ville..." />
+                </div>
+                
+                <div class="filter-group">
+                    <button id="reset-filters" class="reset-btn">Réinitialiser</button>
+                </div>
+            </div>
+            <div id="filter-count" class="filter-count"></div>
+        </div>
+        
+        <div id="annonces-container" class="annonces-container"></div>
+    </main>
 
-<script src="app.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>

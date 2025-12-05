@@ -1,0 +1,15 @@
+// server/routes/items.routes.js
+// Routes pour les annonces (items)
+
+const express = require("express");
+const router = express.Router();
+const itemsController = require("../controllers/items.controller");
+
+// GET /api/items - Récupère toutes les annonces
+router.get("/", itemsController.getAllItems);
+
+// GET /api/items/:id - Récupère une annonce par son ID
+router.get("/:id", itemsController.getItemById);
+
+module.exports = router;
+

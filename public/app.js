@@ -313,6 +313,110 @@ async function handleLoginSubmit(event) {
     }
 }
 
+async function handlePublishSubmit(event) {
+    event.preventDefault();
+    
+    if (!authState.user) {
+        alert("Vous devez être connecté pour publier une annonce");
+        return;
+    }
+
+    const titleInput = document.getElementById("publish-title");
+    const descriptionInput = document.getElementById("publish-description");
+    const priceInput = document.getElementById("publish-price");
+    const categoryInput = document.getElementById("publish-category");
+    const cityInput = document.getElementById("publish-city");
+    const endDateInput = document.getElementById("publish-end-date");
+    const errorEl = document.getElementById("publish-error");
+
+    const title = titleInput.value.trim();
+    const description = descriptionInput.value.trim();
+    const price_initial = parseFloat(priceInput.value);
+    const location_city = cityInput.value.trim();
+    const end_date = endDateInput.value;
+
+    // Validations
+    if (!title || !description || !price_initial || !end_date) {
+        errorEl.textContent = "Veuillez remplir tous les champs obligatoires.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+
+    if (price_initial <= 0) {
+        errorEl.textContent = "Le prix doit être supérieur à 0.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+
+    if (title.length < 5) {
+        errorEl.textContent = "Le titre doit contenir au moins 5 caractères.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+
+    if (description.length < 10) {
+        errorEl.textContent = "La description doit contenir au moins 10 caractères.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+
+    try {
+        errorEl.classList.add("hidden");
+        errorEl.textContent = "";
+
+        // Créer l'objet de données
+        const itemData = {
+            title,
+            description,
+            price_initial,
+            location_city: location_city || null,
+            end_date: new Date(end_date).toISOString()
+        };
+
+        // Catégorie optionnelle
+        if (categoryInput.value.trim()) {
+            itemData.category_name = categoryInput.value.trim();
+        }
+
+        // Envoyer les données au backend
+        const response = await fetch(`${API_BASE_URL}/items`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${authState.accessToken}`
+            },
+            body: JSON.stringify(itemData)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            const msg = data.error || data.message || "Erreur lors de la création de l'annonce.";
+            errorEl.textContent = msg;
+            errorEl.classList.remove("hidden");
+            return;
+        }
+
+        // Annonce créée avec succès
+        errorEl.style.color = "green";
+        errorEl.textContent = "Annonce créée avec succès ! Redirection...";
+        errorEl.classList.remove("hidden");
+
+        // Recharger les annonces et fermer le panneau
+        setTimeout(() => {
+            loadAnnonces();
+            closePublishPanel();
+            navigateTo("/");
+            errorEl.style.color = "";
+        }, 1500);
+
+    } catch (error) {
+        console.error("Erreur lors de la publication:", error);
+        errorEl.textContent = "Erreur réseau ou serveur.";
+        errorEl.classList.remove("hidden");
+    }
+}
+
 function initAuth() {
     // 1. Charger l'état depuis localStorage
     loadAuthState();
@@ -328,6 +432,7 @@ function initAuth() {
     const registerForm = document.getElementById("register-form");
     const registerCancelBtn = document.getElementById("register-cancel");
     const publishCancelBtn = document.getElementById("publish-cancel");
+    const publishForm = document.getElementById("publish-form");
 
     // Ouvrir le panneau de login
     loginBtn?.addEventListener("click", () => {
@@ -372,6 +477,9 @@ function initAuth() {
         closePublishPanel();
         navigateTo("/");
     });
+
+    // Soumission du formulaire de publication
+    publishForm?.addEventListener("submit", handlePublishSubmit);
 }
 
 // Fonction pour formater la date

@@ -91,8 +91,97 @@ function getItemById(req, res) {
     });
 }
 
+/**
+ * Crée une nouvelle annonce
+ */
+function createItem(req, res) {
+    const { title, description, price_initial, category_id, location_city, end_date } = req.body;
+    const seller_id = req.user?.id; // Récupéré du middleware d'authentification
+
+    // Validations
+    if (!title || !price_initial || !seller_id || !end_date) {
+        return res.status(400).json({
+            error: "Champs requis manquants: title, price_initial, end_date"
+        });
+    }
+
+    if (price_initial <= 0) {
+        return res.status(400).json({
+            error: "Le prix doit être positif"
+        });
+    }
+
+    const query = `
+        INSERT INTO items (
+            title, 
+            description, 
+            price_initial, 
+            price_current, 
+            status, 
+            end_date, 
+            created_at, 
+            seller_id, 
+            category_id, 
+            location_city
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const created_at = new Date().toISOString();
+    const status = "en_cours";
+    const price_current = price_initial;
+
+    db.run(
+        query,
+        [title, description, price_initial, price_current, status, end_date, created_at, seller_id, category_id || null, location_city || null],
+        function(err) {
+            if (err) {
+                console.error("❌ Erreur lors de la création de l'annonce:", err);
+                return res.status(500).json({
+                    error: "Erreur lors de la création de l'annonce",
+                    details: err.message
+                });
+            }
+
+            // Récupérer l'annonce créée
+            const selectQuery = `
+                SELECT 
+                    i.id,
+                    i.title,
+                    i.description,
+                    i.price_initial,
+                    i.price_current,
+                    i.status,
+                    i.end_date,
+                    i.created_at,
+                    i.location_city,
+                    u.username as seller_username,
+                    c.name as category_name
+                FROM items i
+                LEFT JOIN users u ON i.seller_id = u.id
+                LEFT JOIN categories c ON i.category_id = c.id
+                WHERE i.id = ?
+            `;
+
+            db.get(selectQuery, [this.lastID], (err, item) => {
+                if (err) {
+                    return res.status(500).json({
+                        error: "Erreur lors de la récupération de l'annonce créée"
+                    });
+                }
+
+                res.status(201).json({
+                    success: true,
+                    message: "Annonce créée avec succès",
+                    item: item
+                });
+            });
+        }
+    );
+}
+
 module.exports = {
     getAllItems,
-    getItemById
+    getItemById,
+    createItem
 };
 

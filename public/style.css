@@ -607,3 +607,161 @@ main {
 .btn-secondary:hover {
     background-color: #d1d5db;
 }
+
+/* ✅ BOUTON PUBLIER UNE ANNONCE */
+.btn-publish {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    font-weight: 700;
+    padding: 8px 16px;
+}
+
+.btn-publish:hover {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+/* ✅ PANNEAU DE PUBLICATION D'ANNONCE */
+#publish-panel {
+    position: fixed;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 600px;
+    background: white;
+    padding: 32px;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    z-index: 2000;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+#publish-panel h2 {
+    text-align: center;
+    margin-bottom: 24px;
+    color: #2d3748;
+    font-size: 1.8rem;
+}
+
+/* Formulaire de publication */
+.publish-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.publish-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.publish-form label {
+    font-weight: 600;
+    color: #4a5568;
+    font-size: 0.95rem;
+}
+
+.publish-form input,
+.publish-form textarea {
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid #e2e8f0;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.publish-form input:focus,
+.publish-form textarea:focus {
+    outline: none;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+
+.publish-form textarea {
+    resize: vertical;
+    min-height: 120px;
+    padding: 12px;
+}
+
+/* Message d'erreur pour publication */
+.publish-error {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Boutons de publication */
+.publish-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.publish-actions button {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    flex: 1;
+}
+
+.publish-actions .btn-primary {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+}
+
+.publish-actions .btn-primary:hover {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+.publish-actions .btn-secondary {
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+
+.publish-actions .btn-secondary:hover {
+    background-color: #e5e7eb;
+}
+
+/* Responsive pour les panneaux */
+@media (max-width: 768px) {
+    #login-panel,
+    #register-panel,
+    #publish-panel {
+        max-width: calc(100% - 40px);
+        padding: 20px;
+        max-height: 95vh;
+    }
+
+    #publish-panel h2 {
+        font-size: 1.5rem;
+        margin-bottom: 16px;
+    }
+
+    .publish-form .form-group {
+        gap: 6px;
+    }
+
+    .publish-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .publish-actions button {
+        padding: 10px 16px;
+    }
+}

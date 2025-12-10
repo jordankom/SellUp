@@ -137,6 +137,42 @@ function closeRegisterPanel() {
     detailSection?.classList.add("hidden");
 }
 
+// Ouvre le panneau de publication d'annonce
+function openPublishPanel() {
+    const publishPanel = document.getElementById("publish-panel");
+    const publishError = document.getElementById("publish-error");
+    const publishForm = document.getElementById("publish-form");
+    if (!publishPanel) return;
+    // Reset du formulaire
+    publishForm?.reset();
+    if (publishError) {
+        publishError.textContent = "";
+        publishError.classList.add("hidden");
+    }
+    publishPanel.classList.remove("hidden");
+    // On cache le reste de la page
+    const filterSection = document.getElementById("filter");
+    const listContainer = document.getElementById("annonces-container");
+    const detailSection = document.getElementById("annonce-detail");
+    filterSection?.classList.add("hidden");
+    listContainer?.classList.add("hidden");
+    detailSection?.classList.add("hidden");
+}
+
+// Ferme le panneau de publication d'annonce
+function closePublishPanel() {
+    const publishPanel = document.getElementById("publish-panel");
+    if (!publishPanel) return;
+    publishPanel.classList.add("hidden");
+    // On ré-affiche la liste et les filtres
+    const filterSection = document.getElementById("filter");
+    const listContainer = document.getElementById("annonces-container");
+    const detailSection = document.getElementById("annonce-detail");
+    filterSection?.classList.remove("hidden");
+    listContainer?.classList.remove("hidden");
+    detailSection?.classList.add("hidden");
+}
+
 // Gère la soumission du formulaire d'inscription
 async function handleRegisterSubmit(event) {
     event.preventDefault();
@@ -287,9 +323,11 @@ function initAuth() {
     const loginBtn = document.getElementById("login-button");
     const registerBtn = document.getElementById("register-button");
     const logoutBtn = document.getElementById("logout-button");
+    const publishBtn = document.getElementById("publish-button");
     const loginForm = document.getElementById("login-form");
     const registerForm = document.getElementById("register-form");
     const registerCancelBtn = document.getElementById("register-cancel");
+    const publishCancelBtn = document.getElementById("publish-cancel");
 
     // Ouvrir le panneau de login
     loginBtn?.addEventListener("click", () => {
@@ -317,6 +355,21 @@ function initAuth() {
     logoutBtn?.addEventListener("click", () => {
         clearAuthState();
         updateAuthUI();
+        navigateTo("/");
+    });
+
+    // Bouton pour publier une annonce
+    publishBtn?.addEventListener("click", () => {
+        if (!authState.user) {
+            alert("Vous devez être connecté pour publier une annonce");
+            return;
+        }
+        navigateTo("/publish");
+    });
+
+    // Bouton d'annulation du formulaire de publication
+    publishCancelBtn?.addEventListener("click", () => {
+        closePublishPanel();
         navigateTo("/");
     });
 }
@@ -654,6 +707,7 @@ function router() {
     const detailSection = document.getElementById("annonce-detail");
     const loginPanel = document.getElementById("login-panel");
     const registerPanel = document.getElementById("register-panel");
+    const publishPanel = document.getElementById("publish-panel");
 
     // On commence par tout cacher
     filterSection?.classList.add("hidden");
@@ -661,6 +715,7 @@ function router() {
     detailSection?.classList.add("hidden");
     loginPanel?.classList.add("hidden");
     registerPanel?.classList.add("hidden");
+    publishPanel?.classList.add("hidden");
 
     // 1️⃣ Route détail : /annonces/123
     const match = path.match(/^\/annonces\/(\d+)$/);
@@ -682,7 +737,13 @@ function router() {
         return;
     }
 
-    // 4️⃣ Routes accueil : "/" ou "/annonces"
+    // 4️⃣ Route publication : /publish
+    if (path === "/publish") {
+        openPublishPanel();
+        return;
+    }
+
+    // 5️⃣ Routes accueil : "/" ou "/annonces"
     if (path === "/" || path === "/annonces") {
         filterSection?.classList.remove("hidden");
         listContainer?.classList.remove("hidden");
@@ -691,7 +752,7 @@ function router() {
         return;
     }
 
-    // 5️⃣ Routes inconnues (optionnel)
+    // 6️⃣ Routes inconnues (optionnel)
     listContainer?.classList.remove("hidden");
     listContainer.innerHTML = "<p>Page introuvable</p>";
 }

@@ -188,16 +188,33 @@ async function handleRegisterSubmit(event) {
         errorEl.classList.add("hidden");
         errorEl.textContent = "";
         
-        // Pour le moment, afficher un message de succès (pas de backend encore)
-        console.log("Inscription en cours avec:", { username, email, password });
+        // Envoyer les données au backend
+        const response = await fetch(`${API_BASE_URL}/auth/register`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email, password, username }),
+        });
         
-        // Message de succès temporaire
-        errorEl.classList.remove("hidden");
+        const data = await response.json();
+        
+        if (!response.ok || !data.success) {
+            const msg = data.message || "Erreur lors de l'inscription.";
+            errorEl.textContent = msg;
+            errorEl.classList.remove("hidden");
+            return;
+        }
+        
+        // Inscription réussie - afficher message de succès
         errorEl.style.color = "green";
+        errorEl.textContent = "Inscription réussie ! Redirection vers la connexion...";
+        errorEl.classList.remove("hidden");
         
-        // Réinitialiser le formulaire
+        // Fermer le panneau après un délai
         setTimeout(() => {
             closeRegisterPanel();
+            navigateTo("/login");
             errorEl.style.color = "";
         }, 2000);
         

@@ -101,6 +101,113 @@ function closeLoginPanel() {
     detailSection?.classList.add("hidden");
 }
 
+// Ouvre le panneau d'inscription
+function openRegisterPanel() {
+    const registerPanel = document.getElementById("register-panel");
+    const registerError = document.getElementById("register-error");
+    const registerForm = document.getElementById("register-form");
+    if (!registerPanel) return;
+    // Reset du formulaire
+    registerForm?.reset();
+    if (registerError) {
+        registerError.textContent = "";
+        registerError.classList.add("hidden");
+    }
+    registerPanel.classList.remove("hidden");
+    // On cache le reste de la page
+    const filterSection = document.getElementById("filter");
+    const listContainer = document.getElementById("annonces-container");
+    const detailSection = document.getElementById("annonce-detail");
+    filterSection?.classList.add("hidden");
+    listContainer?.classList.add("hidden");
+    detailSection?.classList.add("hidden");
+}
+
+// Ferme le panneau d'inscription
+function closeRegisterPanel() {
+    const registerPanel = document.getElementById("register-panel");
+    if (!registerPanel) return;
+    registerPanel.classList.add("hidden");
+    // On ré-affiche la liste et les filtres
+    const filterSection = document.getElementById("filter");
+    const listContainer = document.getElementById("annonces-container");
+    const detailSection = document.getElementById("annonce-detail");
+    filterSection?.classList.remove("hidden");
+    listContainer?.classList.remove("hidden");
+    detailSection?.classList.add("hidden");
+}
+
+// Gère la soumission du formulaire d'inscription
+async function handleRegisterSubmit(event) {
+    event.preventDefault();
+    const usernameInput = document.getElementById("register-username");
+    const emailInput = document.getElementById("register-email");
+    const passwordInput = document.getElementById("register-password");
+    const passwordConfirmInput = document.getElementById("register-password-confirm");
+    const errorEl = document.getElementById("register-error");
+    
+    const username = usernameInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value.trim();
+    const passwordConfirm = passwordConfirmInput.value.trim();
+    
+    // Validations
+    if (!username || !email || !password || !passwordConfirm) {
+        errorEl.textContent = "Veuillez remplir tous les champs.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+    
+    if (username.length < 3) {
+        errorEl.textContent = "Le nom d'utilisateur doit contenir au moins 3 caractères.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+    
+    if (password.length < 6) {
+        errorEl.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+    
+    if (password !== passwordConfirm) {
+        errorEl.textContent = "Les mots de passe ne correspondent pas.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+    
+    // Validation email simple
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        errorEl.textContent = "Veuillez entrer une adresse email valide.";
+        errorEl.classList.remove("hidden");
+        return;
+    }
+    
+    try {
+        errorEl.classList.add("hidden");
+        errorEl.textContent = "";
+        
+        // Pour le moment, afficher un message de succès (pas de backend encore)
+        console.log("Inscription en cours avec:", { username, email, password });
+        
+        // Message de succès temporaire
+        errorEl.classList.remove("hidden");
+        errorEl.style.color = "green";
+        
+        // Réinitialiser le formulaire
+        setTimeout(() => {
+            closeRegisterPanel();
+            errorEl.style.color = "";
+        }, 2000);
+        
+    } catch (error) {
+        console.error("Erreur lors de l'inscription:", error);
+        errorEl.textContent = "Erreur réseau ou serveur.";
+        errorEl.classList.remove("hidden");
+    }
+}
+
 async function handleLoginSubmit(event) {
     event.preventDefault();
 
@@ -161,31 +268,39 @@ function initAuth() {
     updateAuthUI();
 
     const loginBtn = document.getElementById("login-button");
+    const registerBtn = document.getElementById("register-button");
     const logoutBtn = document.getElementById("logout-button");
-    const loginCancelBtn = document.getElementById("login-cancel");
     const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const registerCancelBtn = document.getElementById("register-cancel");
 
     // Ouvrir le panneau de login
     loginBtn?.addEventListener("click", () => {
-        navigateTo("/login");   // change l’URL + appelle router()
+        navigateTo("/login");
     });
 
-
-    // Annuler
-    logoutBtn?.addEventListener("click", () => {
-        clearAuthState();
-        updateAuthUI();
-        navigateTo("/");        // retour à la page d’accueil
+    // Ouvrir le panneau d'inscription
+    registerBtn?.addEventListener("click", () => {
+        navigateTo("/register");
     });
 
+    // Annuler inscription
+    registerCancelBtn?.addEventListener("click", () => {
+        closeRegisterPanel();
+        navigateTo("/");
+    });
 
-    // Soumission du formulaire
+    // Soumission du formulaire d'inscription
+    registerForm?.addEventListener("submit", handleRegisterSubmit);
+
+    // Soumission du formulaire de connexion
     loginForm?.addEventListener("submit", handleLoginSubmit);
 
     // Déconnexion
     logoutBtn?.addEventListener("click", () => {
         clearAuthState();
         updateAuthUI();
+        navigateTo("/");
     });
 }
 
@@ -521,28 +636,36 @@ function router() {
     const listContainer = document.getElementById("annonces-container");
     const detailSection = document.getElementById("annonce-detail");
     const loginPanel = document.getElementById("login-panel");
+    const registerPanel = document.getElementById("register-panel");
 
     // On commence par tout cacher
     filterSection?.classList.add("hidden");
     listContainer?.classList.add("hidden");
     detailSection?.classList.add("hidden");
     loginPanel?.classList.add("hidden");
+    registerPanel?.classList.add("hidden");
 
     // 1️⃣ Route détail : /annonces/123
     const match = path.match(/^\/annonces\/(\d+)$/);
     if (match) {
         const annonceId = match[1];
-        showAnnonceDetail(annonceId);      // dedans, on peux ré-afficher detailSection
+        showAnnonceDetail(annonceId);
         return;
     }
 
     // 2️⃣ Route login : /login
     if (path === "/login") {
-        loginPanel?.classList.remove("hidden");  // on affiche uniquement le login
+        openLoginPanel();
         return;
     }
 
-    // 3️⃣ Routes accueil : "/" ou "/annonces"
+    // 3️⃣ Route inscription : /register
+    if (path === "/register") {
+        openRegisterPanel();
+        return;
+    }
+
+    // 4️⃣ Routes accueil : "/" ou "/annonces"
     if (path === "/" || path === "/annonces") {
         filterSection?.classList.remove("hidden");
         listContainer?.classList.remove("hidden");
@@ -551,7 +674,7 @@ function router() {
         return;
     }
 
-    // 4️⃣ Routes inconnues (optionnel)
+    // 5️⃣ Routes inconnues (optionnel)
     listContainer?.classList.remove("hidden");
     listContainer.innerHTML = "<p>Page introuvable</p>";
 }

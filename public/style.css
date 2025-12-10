@@ -460,16 +460,12 @@ main {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-
     width: 100%;
     max-width: 380px;
-
     background: white;
     padding: 24px 28px;
     border-radius: 12px;
-
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-
     z-index: 2000;
 }
 
@@ -509,4 +505,105 @@ main {
     border-radius: 6px;
     border: none;
     cursor: pointer;
+}
+
+/* ✅ PANNEAU D'INSCRIPTION (MÊME STYLE QUE LOGIN) */
+#register-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 400px;
+    background: white;
+    padding: 24px 28px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    z-index: 2000;
+}
+
+/* Titre */
+#register-panel h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2d3748;
+    font-size: 1.5rem;
+}
+
+/* Champs */
+.register-form .form-group {
+    margin-bottom: 14px;
+}
+
+.register-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #4a5568;
+    font-size: 0.95rem;
+}
+
+.register-form input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+}
+
+.register-form input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Messages d'erreur */
+.register-error,
+.login-error {
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+    background-color: #fee;
+    color: #c33;
+    border: 1px solid #fcc;
+}
+
+/* Boutons */
+.register-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.register-actions button,
+.login-actions button {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    color: white;
+    flex: 1;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-secondary {
+    background-color: #e5e7eb;
+    color: #4b5563;
+    flex: 1;
+}
+
+.btn-secondary:hover {
+    background-color: #d1d5db;
 }

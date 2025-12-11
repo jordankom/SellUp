@@ -1,4 +1,3 @@
-// server/app.js
 // =======================================
 // Point d'entrée principal du serveur.
 // - Configure Express
@@ -15,40 +14,40 @@ const cors = require("cors");
 const logger = require("./middlewares/logger.middleware");
 const apiRoutes = require("./routes/index.routes");
 
-const app = express();
+const server = express();
 // Tu peux changer le port via une variable d'environnement si besoin
 const PORT = process.env.PORT || 3000;
 
 // ----- MIDDLEWARES GLOBAUX ----- //
 
 // Autorise les requêtes venant d'autres origines (utile pour fetch)
-app.use(cors());
+server.use(cors());
 
 // Permet de parser le JSON envoyé dans le body des requêtes
-app.use(express.json());
+server.use(express.json());
 
 // Logger custom pour voir passer les requêtes dans la console
-app.use(logger);
+server.use(logger);
 
 // ----- FICHIERS STATIQUES (FRONTEND) ----- //
 
-// Sert tout ce qui est dans /public (index.html, app.js, style.css, images, etc.)
-app.use(express.static(path.join(__dirname, "../public")));
+// Sert tout ce qui est dans /public (index.html, server.js, style.css, images, etc.)
+server.use(express.static(path.join(__dirname, "../public")));
 
 // ----- ROUTES API ----- //
 
 // Toutes les routes d'API sont préfixées par /api
 // Exemple : GET /api/health
-app.use("/api", apiRoutes);
+server.use("/api", apiRoutes);
 
 // Si aucune route/API/fichier ne correspond, on renvoie index.html
-// et c'est le frontend (public/app.js) qui s'occupe du routing.
-app.use((req, res) => {
+// et c'est le frontend (public/server.js) qui s'occupe du routing.
+server.use((req, res) => {
     res.sendFile(path.join(__dirname, "../public/index.html"));
 });
 
 // ----- LANCEMENT DU SERVEUR ----- //
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     console.log(`🚀 Serveur lancé sur http://localhost:${PORT}`);
 });

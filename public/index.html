@@ -7,161 +7,406 @@
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <header>
-        <h1>🏷️ Annonces</h1>
-        <p class="subtitle">Découvrez nos annonces disponibles</p>
+<header>
+    <h1>🏷️ SellUp</h1>
+    <p class="subtitle">Découvrez nos annonces disponibles</p>
 
-        <div class="auth-area">
-    <span id="auth-user-label" class="auth-user-label">
-      Non connecté
-    </span>
-            <button id="publish-button" class="btn-auth btn-publish">📝 Publier une annonce</button>
-            <button id="register-button" class="btn-auth">S'inscrire</button>
-            <button id="login-button" class="btn-auth">Se connecter</button>
-            <button id="logout-button" class="btn-auth hidden">Se déconnecter</button>
-        </div>
-    </header>
+    <div class="auth-area">
+        <span id="auth-user-label" class="auth-user-label">Non connecté</span>
 
-    <main>
-        <div id="loading" class="loading">Chargement des annonces...</div>
-        <div id="error" class="error" style="display: none;"></div>
-        
-        <div id="filter" class="filters-section">
-            <h2>🔍 Filtrer les annonces</h2>
-            <div class="filters-grid">
-                <div class="filter-group">
-                    <label for="search-input">Recherche</label>
-                    <input type="text" id="search-input" placeholder="Titre ou description..." />
-                </div>
-                
-                <div class="filter-group">
-                    <label for="status-filter">Statut</label>
-                    <select id="status-filter">
-                        <option value="">Tous les statuts</option>
-                        <option value="en_cours">En cours</option>
-                        <option value="vendu">Vendu</option>
-                        <option value="archive">Archivé</option>
-                    </select>
-                </div>
-                
-                <div class="filter-group">
-                    <label for="price-max">Prix maximum (€)</label>
-                    <input type="number" id="price-max" placeholder="Prix max..." min="0" step="0.01" />
-                </div>
-                
-                <div class="filter-group">
-                    <label for="category-filter">Catégorie</label>
-                    <input type="text" id="category-filter" placeholder="Nom de catégorie..." />
-                </div>
-                
-                <div class="filter-group">
-                    <label for="city-filter">Ville</label>
-                    <input type="text" id="city-filter" placeholder="Nom de ville..." />
-                </div>
-                
-                <div class="filter-group">
-                    <button id="reset-filters" class="reset-btn">Réinitialiser</button>
-                </div>
+        <div id="user-menu" class="user-menu hidden">
+            <button id="user-menu-toggle" class="user-menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div id="user-menu-panel" class="user-menu-panel">
+                <button class="user-menu-item" id="menu-publish">📝 Publier une annonce</button>
+                <button class="user-menu-item" id="menu-my-items">📦 Mes annonces</button>
+                <button class="user-menu-item" id="menu-archives">📁 Archives</button>
+                <button class="user-menu-item" id="menu-favorites">⭐ Favoris</button>
+                <button class="user-menu-item" id="menu-offers">💶 Mes offres</button>
+                <button class="user-menu-item" id="menu-discussions">💬 Discussions</button>
+                <button class="user-menu-item" id="menu-stats">📊 Statistiques du compte</button>
             </div>
-            <div id="filter-count" class="filter-count"></div>
         </div>
 
-        <!-- Formulaire de connexion (caché par défaut) -->
-        <section id="login-panel" class="login-panel hidden">
-            <h2>Connexion</h2>
-            <form id="login-form" class="login-form">
-                <div class="form-group">
-                    <label for="login-email">Email</label>
-                    <input type="email" id="login-email" required />
-                </div>
+        <button id="register-button" class="btn-auth">S'inscrire</button>
+        <button id="login-button" class="btn-auth">Se connecter</button>
+        <button id="logout-button" class="btn-auth hidden">Se déconnecter</button>
+    </div>
 
-                <div class="form-group">
-                    <label for="login-password">Mot de passe</label>
-                    <input type="password" id="login-password" required />
-                </div>
+</header>
 
-                <p id="login-error" class="login-error hidden"></p>
+<main>
+    <!-- HERO D'ACCUEIL -->
+    <section id="home-page">
+    <section class="home-hero">
+        <div class="hero-left">
+            <span class="hero-badge">Nouveau • Enchères & bonnes affaires</span>
+            <h2>Vos trouvailles sont sur SellUp</h2>
+            <p>
+                Achetez et vendez en toute simplicité. Découvrez des annonces uniques,
+                négociez les prix et suivez vos enchères en temps réel.
+            </p>
+            <div class="hero-actions">
+                <button id="hero-discover" class="btn-hero-primary">Découvrir les annonces</button>
+                <button id="hero-sell" class="btn-hero-secondary">Vendre un objet</button>
+            </div>
+        </div>
 
-                <div class="login-actions">
-                    <button type="submit" class="btn-primary">Se connecter</button>
-                    <button type="button" id="login-cancel" class="btn-secondary">Annuler</button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Formulaire d'inscription (caché par défaut) -->
-        <section id="register-panel" class="register-panel hidden">
-            <h2>S'inscrire</h2>
-            <form id="register-form" class="register-form">
-                <div class="form-group">
-                    <label for="register-username">Nom d'utilisateur</label>
-                    <input type="text" id="register-username" required />
-                </div>
-                <div class="form-group">
-                    <label for="register-email">Email</label>
-                    <input type="email" id="register-email" required />
-                </div>
-                <div class="form-group">
-                    <label for="register-password">Mot de passe</label>
-                    <input type="password" id="register-password" required />
-                </div>
-                <div class="form-group">
-                    <label for="register-password-confirm">Confirmer le mot de passe</label>
-                    <input type="password" id="register-password-confirm" required />
-                </div>
-                <p id="register-error" class="register-error hidden"></p>
-                <div class="register-actions">
-                    <button type="submit" class="btn-primary">S'inscrire</button>
-                    <button type="button" id="register-cancel" class="btn-secondary">Annuler</button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Formulaire de création d'annonce (caché par défaut) -->
-        <section id="publish-panel" class="publish-panel hidden">
-            <h2>Créer une nouvelle annonce</h2>
-            <form id="publish-form" class="publish-form">
-                <div class="form-group">
-                    <label for="publish-title">Titre de l'annonce</label>
-                    <input type="text" id="publish-title" placeholder="Ex: iPhone 13 Pro" required />
-                </div>
-                <div class="form-group">
-                    <label for="publish-description">Description</label>
-                    <textarea id="publish-description" placeholder="Décrivez votre produit..." rows="5" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="publish-price">Prix initial (€)</label>
-                    <input type="number" id="publish-price" placeholder="0.00" min="0" step="0.01" required />
-                </div>
-                <div class="form-group">
-                    <label for="publish-category">Catégorie</label>
-                    <input type="text" id="publish-category" placeholder="Ex: Électronique" />
-                </div>
-                <div class="form-group">
-                    <label for="publish-city">Ville</label>
-                    <input type="text" id="publish-city" placeholder="Ex: Paris" />
-                </div>
-                <div class="form-group">
-                    <label for="publish-end-date">Fin de l'enchère</label>
-                    <input type="datetime-local" id="publish-end-date" required />
-                </div>
-                <p id="publish-error" class="publish-error hidden"></p>
-                <div class="publish-actions">
-                    <button type="submit" class="btn-primary">Publier l'annonce</button>
-                    <button type="button" id="publish-cancel" class="btn-secondary">Annuler</button>
-                </div>
-            </form>
-        </section>
-
-        <div id="annonces-container" class="annonces-container"></div>
-    </main>
-
-    <!-- Page de détail d'une annonce (cachée par défaut) -->
-    <section id="annonce-detail" class="annonce-detail hidden">
-        <button id="back-to-list" class="btn-back">← Retour aux annonces</button>
-        <div id="annonce-detail-content"></div>
+        <div class="hero-right">
+            <div class="hero-banner-tag">Bonnes affaires</div>
+            <p class="hero-banner-text">
+                High-tech, maison, mode, jeux vidéo…<br />
+                Retrouvez vos articles préférés au meilleur prix.
+            </p>
+        </div>
     </section>
 
-    <script src="app.js"></script>
+    <!-- BANDE PROMO -->
+    <section class="home-promo">
+        <div class="home-promo-left">
+            <h2>Des bonnes affaires mémorables</h2>
+            <p>La tech, la maison, la mode et plus encore, en neuf ou d’occasion.</p>
+        </div>
+        <div class="home-promo-right">
+            <button class="home-promo-btn">Profitez-en</button>
+        </div>
+    </section>
+
+    <!-- CATÉGORIES TENDANCE -->
+        <section class="home-section">
+            <h2 class="home-section-title">Découvrez les catégories tendance</h2>
+
+            <div class="home-chip-grid">
+                <div class="home-chip" data-category="Smartphones">
+                    <div class="home-chip-circle">📱</div>
+                    <p class="home-chip-label">Smartphones</p>
+                </div>
+                <div class="home-chip" data-category="Ordinateurs">
+                    <div class="home-chip-circle">💻</div>
+                    <p class="home-chip-label">Ordinateurs</p>
+                </div>
+                <div class="home-chip" data-category="Consoles & jeux">
+                    <div class="home-chip-circle">🎮</div>
+                    <p class="home-chip-label">Consoles & jeux</p>
+                </div>
+                <div class="home-chip" data-category="Maison & jardin">
+                    <div class="home-chip-circle">🏠</div>
+                    <p class="home-chip-label">Maison & jardin</p>
+                </div>
+                <div class="home-chip" data-category="Montres & bijoux">
+                    <div class="home-chip-circle">⌚</div>
+                    <p class="home-chip-label">Montres & bijoux</p>
+                </div>
+                <div class="home-chip" data-category="Sports & loisirs">
+                    <div class="home-chip-circle">🚲</div>
+                    <p class="home-chip-label">Sports & loisirs</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- section article -->
+        <section class="home-section">
+            <h2 class="home-section-title">Trouvez l'article parfait</h2>
+
+            <div class="home-chip-grid">
+
+                <div class="home-chip" data-category="Ordinateurs">
+                    <div class="home-chip-circle">
+                        <img src="assets/home/ipad.png" alt="Tablettes" />
+                    </div>
+                    <span class="home-chip-label">Ordinateurs et tablettes</span>
+                </div>
+
+                <div class="home-chip" data-category="Jeux">
+                    <div class="home-chip-circle">
+                        <img src="assets/home/jouet.png" alt="Jeux" />
+                    </div>
+                    <span class="home-chip-label">Jeux</span>
+                </div>
+
+                <div class="home-chip" data-category="Smartphones">
+                    <div class="home-chip-circle">
+                        <img src="assets/home/smartphone.png" alt="Smartphones" />
+                    </div>
+                    <span class="home-chip-label">Smartphones</span>
+                </div>
+
+                <div class="home-chip" data-category="Montres & bijoux">
+                    <div class="home-chip-circle">
+                        <img src="assets/home/bijoux.png" alt="Montres et bijoux" />
+                    </div>
+                    <span class="home-chip-label">Montres et bijoux</span>
+                </div>
+
+                <div class="home-chip" data-category="Maison & jardin">
+                    <div class="home-chip-circle">
+                        <img src="assets/home/chair.png" alt="Maison et jardin" />
+                    </div>
+                    <span class="home-chip-label">Maison et jardin</span>
+                </div>
+
+                <div class="home-chip" data-category="Consoles & jeux">
+                    <div class="home-chip-circle">
+                        <img src="assets/home/ps5.png" alt="Consoles" />
+                    </div>
+                    <span class="home-chip-label">Consoles et jeux vidéo</span>
+                </div>
+
+                <div class="home-chip" data-category="Cartes à collectionner">
+                    <div class="home-chip-circle">
+                        <img src="assets/home/cartes.png" alt="Cartes" />
+                    </div>
+                    <span class="home-chip-label">Cartes à collectionner</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MARQUES / TYPES POPULAIRES -->
+    <section class="home-section">
+        <h2 class="home-section-title">Marques tendance sur SellUp</h2>
+
+        <div class="home-chip-grid">
+            <div class="home-chip">
+                <div class="home-chip-circle">🍏</div>
+                <p class="home-chip-label">Apple</p>
+            </div>
+            <div class="home-chip">
+                <div class="home-chip-circle">📸</div>
+                <p class="home-chip-label">Photo & vidéo</p>
+            </div>
+            <div class="home-chip">
+                <div class="home-chip-circle">🕹️</div>
+                <p class="home-chip-label">Gaming</p>
+            </div>
+            <div class="home-chip">
+                <div class="home-chip-circle">👟</div>
+                <p class="home-chip-label">Sneakers</p>
+            </div>
+            <div class="home-chip">
+                <div class="home-chip-circle">🧸</div>
+                <p class="home-chip-label">Jouets</p>
+            </div>
+            <div class="home-chip">
+                <div class="home-chip-circle">🎧</div>
+                <p class="home-chip-label">Audio</p>
+            </div>
+        </div>
+    </section>
+    </section>
+
+    <!-- SECTION ANNONCES (CACHÉE PAR DÉFAUT SUR LA PAGE D'ACCUEIL) -->
+    <section id="annonces-page" class="home-annonces-section hidden">
+        <!-- SECTION FILTRES -->
+        <section class="home-section">
+            <div id="filter" class="filters-section">
+                <h2>🔍 Filtrer les annonces</h2>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="search-input">Recherche</label>
+                        <input type="text" id="search-input" placeholder="Titre ou description..." />
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="status-filter">Statut</label>
+                        <select id="status-filter">
+                            <option value="">Tous les statuts</option>
+                            <option value="en_cours">En cours</option>
+                            <option value="vendu">Vendu</option>
+                            <option value="archive">Archivé</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="price-max">Prix maximum (€)</label>
+                        <input type="number" id="price-max" placeholder="Prix max..." min="0" step="0.01" />
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="category-filter">Catégorie</label>
+                        <input type="text" id="category-filter" placeholder="Nom de catégorie..." />
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="city-filter">Ville</label>
+                        <input type="text" id="city-filter" placeholder="Nom de ville..." />
+                    </div>
+
+                    <div class="filter-group">
+                        <button id="reset-filters" class="reset-btn">Réinitialiser</button>
+                    </div>
+                </div>
+                <div id="filter-count" class="filter-count"></div>
+            </div>
+        </section>
+
+        <!-- SECTION LISTE D'ANNONCES -->
+        <section class="home-section">
+            <div class="home-section-header">
+                <h2 class="home-section-title">Toutes les annonces</h2>
+            </div>
+
+            <div id="loading" class="loading">Chargement des annonces...</div>
+            <div id="error" class="error" style="display: none;"></div>
+
+            <div id="annonces-container" class="annonces-container"></div>
+        </section>
+    </section>
+
+    <!-- Formulaire de connexion (caché par défaut) -->
+    <section id="login-panel" class="login-panel hidden">
+        <h2>Connexion</h2>
+        <form id="login-form" class="login-form">
+            <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" required />
+            </div>
+
+            <div class="form-group">
+                <label for="login-password">Mot de passe</label>
+                <input type="password" id="login-password" required />
+            </div>
+
+            <p id="login-error" class="login-error hidden"></p>
+
+            <div class="login-actions">
+                <button type="submit" class="btn-primary">Se connecter</button>
+                <button type="button" id="login-cancel" class="btn-secondary">Annuler</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Formulaire d'inscription (caché par défaut) -->
+    <section id="register-panel" class="register-panel hidden">
+        <h2>S'inscrire</h2>
+        <form id="register-form" class="register-form">
+            <div class="form-group">
+                <label for="register-username">Nom d'utilisateur</label>
+                <input type="text" id="register-username" required />
+            </div>
+            <div class="form-group">
+                <label for="register-email">Email</label>
+                <input type="email" id="register-email" required />
+            </div>
+            <div class="form-group">
+                <label for="register-password">Mot de passe</label>
+                <input type="password" id="register-password" required />
+            </div>
+            <div class="form-group">
+                <label for="register-password-confirm">Confirmer le mot de passe</label>
+                <input type="password" id="register-password-confirm" required />
+            </div>
+            <p id="register-error" class="register-error hidden"></p>
+            <div class="register-actions">
+                <button type="submit" class="btn-primary">S'inscrire</button>
+                <button type="button" id="register-cancel" class="btn-secondary">Annuler</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Formulaire de création d'annonce (caché par défaut) -->
+    <section id="publish-panel" class="publish-panel hidden">
+        <h2>Créer une nouvelle annonce</h2>
+        <form id="publish-form" class="publish-form">
+            <div class="form-group">
+                <label for="publish-title">Titre de l'annonce</label>
+                <input type="text" id="publish-title" placeholder="Ex: iPhone 13 Pro" required />
+            </div>
+            <div class="form-group">
+                <label for="publish-description">Description</label>
+                <textarea id="publish-description" placeholder="Décrivez votre produit..." rows="5" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="publish-price">Prix initial (€)</label>
+                <input type="number" id="publish-price" placeholder="0.00" min="0" step="0.01" required />
+            </div>
+            <div class="form-group">
+                <label for="publish-category">Catégorie</label>
+                <input type="text" id="publish-category" placeholder="Ex: Électronique" />
+            </div>
+            <div class="form-group">
+                <label for="publish-city">Ville</label>
+                <input type="text" id="publish-city" placeholder="Ex: Paris" />
+            </div>
+            <div class="form-group">
+                <label for="publish-end-date">Fin de l'enchère</label>
+                <input type="datetime-local" id="publish-end-date" required />
+            </div>
+            <p id="publish-error" class="publish-error hidden"></p>
+            <div class="publish-actions">
+                <button type="submit" class="btn-primary">Publier l'annonce</button>
+                <button type="button" id="publish-cancel" class="btn-secondary">Annuler</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<!-- Page de détail d'une annonce (cachée par défaut) -->
+<section id="annonce-detail" class="annonce-detail hidden">
+    <button id="back-to-list" class="btn-back">← Retour aux annonces</button>
+    <div id="annonce-detail-content"></div>
+</section>
+
+<!-- Overlay pour login/register/publish (si utilisé) -->
+<div id="login-overlay" class="login-overlay hidden"></div>
+
+<script src="app.js"></script>
+<footer class="footer">
+    <div class="footer-container">
+
+        <div class="footer-column">
+            <h3>Acheter</h3>
+            <a href="#">Conseils de sécurité</a>
+            <a href="#">Boutiques SellUp</a>
+            <a href="#">Plan du site</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>Vendre</h3>
+            <a href="#">Vendre sur SellUp</a>
+            <a href="#">Comment vendre</a>
+            <a href="#">Outils de vente</a>
+            <a href="#">Espace professionnels</a>
+            <a href="#">Espace livraison</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>À propos</h3>
+            <a href="#">Mentions légales</a>
+            <a href="#">Confidentialité</a>
+            <a href="#">Affiliation</a>
+            <a href="#">Propriété intellectuelle</a>
+            <a href="#">Carrières</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>Aide</h3>
+            <a href="#">Support client</a>
+            <a href="#">Questions fréquentes</a>
+            <a href="#">Communauté</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>Sit​e</h3>
+            <div class="footer-country">
+                🇧🇪 Belgique ▼
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        © 2025 SellUp. Tous droits réservés.
+        <a href="#">Accessibilité</a> •
+        <a href="#">Conditions d’utilisation</a> •
+        <a href="#">Données personnelles</a> •
+        <a href="#">Cookies</a>
+    </div>
+</footer>
+
+
 </body>
 </html>

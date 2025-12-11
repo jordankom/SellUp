@@ -1,6 +1,6 @@
-/* public/style.css */
-/* Styles pour la page d'affichage des annonces */
-
+/* =========================
+   RESET GLOBAL
+========================= */
 * {
     margin: 0;
     padding: 0;
@@ -11,99 +11,31 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     line-height: 1.6;
     color: #333;
-    background: linear-gradient(135deg, #4adec8 0%, rgba(194, 201, 202, 0.46) 50%, #c2c5ca 100%);
+    background-color: white;
     min-height: 100vh;
-    /*padding: 20px;*/
     margin: 0;
     padding-top: 60px;
 }
 
-/* ✅ HEADER */
+/* =========================
+   HEADER + AUTH
+========================= */
 header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 16px 24px;
-    background: #0f172a; /* bleu foncé */
-    color: white;
-}
-
-/* Groupe titre + sous-titre */
-header h1,
-header .subtitle {
-    margin: 0;
-}
-
-/* Petit espacement vertical titre/sous-titre */
-header h1 {
-    font-size: 1.5rem;
-}
-
-.subtitle {
-    font-size: 0.85rem;
-    opacity: 0.8;
-}
-
-/* ✅ ZONE AUTH À DROITE */
-.auth-area {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* LABEL UTILISATEUR */
-.auth-user-label {
-    font-size: 0.85rem;
-    opacity: 0.9;
-}
-
-/* BOUTONS AUTH */
-.btn-auth {
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: none;
-    background: #2563eb;
-    color: white;
-    font-size: 0.8rem;
-    cursor: pointer;
-}
-
-.btn-auth:hover {
-    background: #1d4ed8;
-}
-
-/* ✅ CACHER DES ÉLÉMENTS */
-.hidden {
-    display: none !important;
-}
-/* === HEADER FULL WIDTH FIXE EN HAUT === */
-header {
-    position: fixed;          /* collé en haut de la fenêtre */
+    position: fixed;        /* collé en haut de la fenêtre */
     top: 0;
     left: 0;
     right: 0;
-
     width: 100%;
     height: 70px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     padding: 0 24px;
-
-    background: #0f172a;      /* ton fond bleu foncé */
+    background: #0f172a;    /* bleu foncé */
     color: white;
-
     z-index: 1000;
 }
 
-/* Titre + sous-titre dans le header */
 header h1 {
     margin: 0;
     font-size: 1.4rem;
@@ -115,7 +47,11 @@ header .subtitle {
     opacity: 0.85;
 }
 
-/* Zone de droite : label + boutons */
+.subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
 .auth-area {
     display: flex;
     align-items: center;
@@ -127,7 +63,6 @@ header .subtitle {
     opacity: 0.9;
 }
 
-/* Boutons Se connecter / Se déconnecter */
 .btn-auth {
     padding: 6px 12px;
     border-radius: 6px;
@@ -142,31 +77,52 @@ header .subtitle {
     background: #1d4ed8;
 }
 
-/* Classe utilitaire pour masquer un élément */
+/* =========================
+   UTILITAIRES
+========================= */
 .hidden {
     display: none !important;
 }
 
-
-.subtitle {
-    font-size: 1.1rem;
-    opacity: 0.9;
-}
-
+/* Layout global */
 main {
     max-width: 1200px;
-    margin: 0 auto;
+    margin: 0 auto 40px;
+    padding: 0 16px;
 }
 
+/* =========================
+   SECTIONS GÉNÉRIQUES
+========================= */
+.home-section {
+    margin-top: 32px;
+    padding: 30px 0;
+}
+
+.home-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.home-section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 30px;
+}
+
+/* =========================
+   FILTRES + LISTE ANNONCES
+========================= */
 .filters-section {
     background: white;
     border-radius: 12px;
     padding: 25px;
+    margin-top: 24px;
     margin-bottom: 30px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    margin-top: 24px;
-
-
 }
 
 .filters-section h2 {
@@ -401,39 +357,23 @@ main {
     backdrop-filter: blur(10px);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    header h1 {
-        font-size: 2rem;
-    }
-    
-    .annonces-container {
-        grid-template-columns: 1fr;
-        gap: 20px;
-    }
-    
-    .annonce-card {
-        padding: 20px;
-    }
+/* Section contenant filtres + annonces (route /annonces) */
+.home-annonces-section {
+    margin-top: 40px;
 }
 
-/*page detail*/
-/* Cache un élément */
-.hidden {
-    display: none;
-}
-
-/* Conteneur de la page de détail */
+/* =========================
+   PAGE DÉTAIL ANNONCE
+========================= */
 .annonce-detail {
     max-width: 800px;
     margin: 2rem auto;
     padding: 1.5rem;
     background: #fff;
     border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Bouton retour */
 .btn-back {
     margin-bottom: 1rem;
     border: none;
@@ -447,67 +387,56 @@ main {
     background: #ddd;
 }
 
-/* Titre détail */
 .annonce-detail-title {
     font-size: 1.6rem;
     margin-bottom: 0.5rem;
 }
 
-/*pour le login*/
-/* ✅ CENTRAGE DU PANNEAU DE LOGIN AU MILIEU DE L'ÉCRAN */
-#login-panel {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    max-width: 380px;
-    background: white;
-    padding: 24px 28px;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-    z-index: 2000;
-}
-
-/* Titre */
-#login-panel h2 {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-/* Champs */
-.login-form .form-group {
-    margin-bottom: 14px;
-}
-
-.login-form label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-
-.login-form input {
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid #d1d5db;
-}
-
-/* Boutons */
-.login-actions {
+/* Actions (acheter / offre / message) */
+.annonce-actions,
+.annonce-detail-actions {
+    margin-top: 15px;
     display: flex;
-    justify-content: space-between;
-    margin-top: 16px;
+    gap: 10px;
 }
 
-.login-actions button {
-    padding: 8px 14px;
-    border-radius: 6px;
+.btn-buy,
+.btn-offer,
+.btn-message {
+    padding: 10px 15px;
     border: none;
     cursor: pointer;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: 0.2s;
 }
 
-/* ✅ PANNEAU D'INSCRIPTION (MÊME STYLE QUE LOGIN) */
+.btn-buy {
+    background-color: #2ecc71;
+    color: white;
+}
+
+.btn-buy:hover {
+    background-color: #27ae60;
+}
+
+.btn-offer {
+    background-color: #3498db;
+    color: white;
+}
+
+.btn-offer:hover {
+    background-color: #2980b9;
+}
+
+.btn-message:hover {
+    background-color: #c2c5ca;
+}
+
+/* =========================
+   PANNEAUX LOGIN / REGISTER
+========================= */
+#login-panel,
 #register-panel {
     position: fixed;
     top: 50%;
@@ -522,34 +451,41 @@ main {
     z-index: 2000;
 }
 
-/* Titre */
+#login-panel h2,
 #register-panel h2 {
     text-align: center;
     margin-bottom: 20px;
+}
+
+#register-panel h2 {
     color: #2d3748;
     font-size: 1.5rem;
 }
 
-/* Champs */
+.login-form .form-group,
 .register-form .form-group {
     margin-bottom: 14px;
 }
 
+.login-form label,
 .register-form label {
     display: block;
     font-weight: 600;
     margin-bottom: 4px;
-    color: #4a5568;
-    font-size: 0.95rem;
 }
 
+.login-form input,
 .register-form input {
     width: 100%;
-    padding: 10px 12px;
+    padding: 8px 10px;
     border-radius: 6px;
     border: 1px solid #d1d5db;
     font-size: 0.95rem;
     transition: border-color 0.2s;
+}
+
+.register-form input {
+    padding: 10px 12px;
 }
 
 .register-form input:focus {
@@ -558,7 +494,24 @@ main {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-/* Messages d'erreur */
+.login-actions,
+.register-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.login-actions button,
+.register-actions button {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
 .register-error,
 .login-error {
     padding: 10px 12px;
@@ -568,24 +521,6 @@ main {
     background-color: #fee;
     color: #c33;
     border: 1px solid #fcc;
-}
-
-/* Boutons */
-.register-actions {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    margin-top: 20px;
-}
-
-.register-actions button,
-.login-actions button {
-    padding: 10px 20px;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.2s;
 }
 
 .btn-primary {
@@ -608,20 +543,9 @@ main {
     background-color: #d1d5db;
 }
 
-/* ✅ BOUTON PUBLIER UNE ANNONCE */
-.btn-publish {
-    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-    font-weight: 700;
-    padding: 8px 16px;
-}
-
-.btn-publish:hover {
-    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
-}
-
-/* ✅ PANNEAU DE PUBLICATION D'ANNONCE */
+/* =========================
+   PANNEAU PUBLICATION
+========================= */
 #publish-panel {
     position: fixed;
     top: 55%;
@@ -645,7 +569,6 @@ main {
     font-size: 1.8rem;
 }
 
-/* Formulaire de publication */
 .publish-form {
     display: flex;
     flex-direction: column;
@@ -684,10 +607,8 @@ main {
 .publish-form textarea {
     resize: vertical;
     min-height: 120px;
-    padding: 12px;
 }
 
-/* Message d'erreur pour publication */
 .publish-error {
     padding: 12px;
     border-radius: 8px;
@@ -698,7 +619,6 @@ main {
     border: 1px solid #fecaca;
 }
 
-/* Boutons de publication */
 .publish-actions {
     display: flex;
     gap: 10px;
@@ -737,8 +657,371 @@ main {
     background-color: #e5e7eb;
 }
 
-/* Responsive pour les panneaux */
+/* Bouton publier dans le header */
+.btn-publish {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    font-weight: 700;
+    padding: 8px 16px;
+}
+
+.btn-publish:hover {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+/* =========================
+   HERO D'ACCUEIL
+========================= */
+.home-hero {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: stretch;
+    gap: 32px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+}
+
+.hero-left {
+    flex: 1.1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+}
+
+.hero-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.hero-left h2 {
+    font-size: 1.9rem;
+    line-height: 1.3;
+    color: #111827;
+}
+
+.hero-left p {
+    margin: 0;
+    color: #4b5563;
+    font-size: 0.95rem;
+}
+
+.hero-actions {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn-hero-primary,
+.btn-hero-secondary {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-hero-primary {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.btn-hero-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.btn-hero-secondary {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.btn-hero-secondary:hover {
+    background: #e5e7eb;
+}
+
+/* Colonne droite du hero */
+.hero-right {
+    flex: 0.9;
+    border-radius: 16px;
+    padding: 18px 20px;
+    background: radial-gradient(circle at top left, #f97316, #ec4899, #4f46e5);
+    color: #f9fafb;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-banner-tag {
+    align-self: flex-start;
+    background: rgba(15, 23, 42, 0.25);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.hero-banner-text {
+    margin-top: 16px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* =========================
+   BANDE PROMO VERTE
+========================= */
+.home-promo {
+    margin-bottom: 24px;
+    background: #03543f;
+    color: #f9fafb;
+    border-radius: 16px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.home-promo-left h2 {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+}
+
+.home-promo-left p {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.95;
+}
+
+.home-promo-btn {
+    border: none;
+    background: #facc15;
+    color: #111827;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.home-promo-btn:hover {
+    background: #eab308;
+    transform: translateY(-1px);
+}
+
+/* =========================
+   CATÉGORIES / MARQUES (BULLES)
+========================= */
+.home-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 30px;
+}
+
+.home-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.home-chip-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+.home-chip-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.home-chip-label {
+    font-size: 1.1rem;
+    color: #111827;
+    text-align: center;
+    margin-top: 12px;
+}
+
+/* =========================
+   MENU UTILISATEUR (HAMBURGER)
+========================= */
+.user-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.user-menu-toggle {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-menu-toggle span {
+    width: 20px;
+    height: 2px;
+    border-radius: 999px;
+    background-color: #ffffff;
+}
+
+.user-menu-panel {
+    position: absolute;
+    top: 120%;
+    right: 0;
+    background-color: #020617;
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    display: none;
+    min-width: 220px;
+    z-index: 1200;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.user-menu-panel.show {
+    display: flex;
+}
+
+.user-menu-item {
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #e5e7eb;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+.user-menu-item:hover {
+    background-color: #1e293b;
+    transform: translateX(2px);
+}
+
+/* =========================
+   FOOTER
+========================= */
+.footer {
+    background: #f5f5f5;
+    padding: 40px 0 20px;
+    margin-top: 60px;
+    border-top: 1px solid #ddd;
+    font-family: "Inter", sans-serif;
+}
+
+.footer-container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 0 30px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 40px;
+}
+
+.footer-column h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.footer-column a {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #555;
+    text-decoration: none;
+}
+
+.footer-column a:hover {
+    text-decoration: underline;
+    color: #111;
+}
+
+.footer-country {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    width: fit-content;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.footer-bottom {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+}
+
+.footer-bottom a {
+    color: #444;
+    text-decoration: none;
+}
+
+.footer-bottom a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 900px) {
+    .footer-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 768px) {
+    header h1 {
+        font-size: 2rem;
+    }
+
+    .annonces-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .annonce-card {
+        padding: 20px;
+    }
+
     #login-panel,
     #register-panel,
     #publish-panel {
@@ -763,5 +1046,11 @@ main {
 
     .publish-actions button {
         padding: 10px 16px;
+    }
+}
+
+@media (max-width: 500px) {
+    .footer-container {
+        grid-template-columns: 1fr;
     }
 }

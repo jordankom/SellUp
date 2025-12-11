@@ -1,5 +1,3 @@
-// public/app.js
-// Script principal pour charger et afficher les annonces
 
 const API_BASE_URL = "/api";
 let allAnnonces = []; // Stocke toutes les annonces chargées
@@ -40,22 +38,55 @@ function clearAuthState() {
     };
     localStorage.removeItem("authState");
 }
+// // Vérifie si l'utilisateur est connecté, sinon redirige vers la page de login
+// function requireLogin() {
+//     if (!authState.user) {
+//         navigateTo("/login");
+//         return false;
+//     }
+//     return true;
+// }
+
+function runProtectedAction(action) {
+    // Pas connecté  on envoie vers /login
+    if (!authState.user) {
+        navigateTo("/login");
+        return;
+    }
+
+    // Connecté  on exécute l'action passée en paramètre
+    if (typeof action === "function") {
+        action();
+    }
+}
+
+
 
 function updateAuthUI() {
     const userLabel = document.getElementById("auth-user-label");
     const loginBtn = document.getElementById("login-button");
     const logoutBtn = document.getElementById("logout-button");
+    //const publishBtn = document.getElementById("publish-button");
+    const registerbtn = document.getElementById("register-button");
+    const userMenu = document.getElementById("user-menu");
 
-    if (!userLabel || !loginBtn || !logoutBtn) return;
+    if (!userLabel || !loginBtn || !logoutBtn || !registerbtn || !userMenu) return;
+
 
     if (authState.user) {
         userLabel.textContent = `Connecté en tant que ${authState.user.username}`;
         loginBtn.classList.add("hidden");
         logoutBtn.classList.remove("hidden");
+        //publishBtn.classList.remove("hidden");
+        registerbtn.classList.add("hidden");
+        userMenu.classList.remove("hidden");
     } else {
         userLabel.textContent = "Non connecté";
         loginBtn.classList.remove("hidden");
         logoutBtn.classList.add("hidden");
+        //publishBtn.classList.add("hidden");
+        registerbtn.classList.remove("hidden");
+        userMenu.classList.add("hidden");
     }
 }
 
@@ -63,6 +94,7 @@ function openLoginPanel() {
     const loginPanel = document.getElementById("login-panel");
     const loginError = document.getElementById("login-error");
     const loginForm = document.getElementById("login-form");
+
 
     if (!loginPanel) return;
 
@@ -427,18 +459,36 @@ function initAuth() {
     const loginBtn = document.getElementById("login-button");
     const registerBtn = document.getElementById("register-button");
     const logoutBtn = document.getElementById("logout-button");
-    const publishBtn = document.getElementById("publish-button");
+    //const publishBtn = document.getElementById("publish-button");
     const loginForm = document.getElementById("login-form");
     const registerForm = document.getElementById("register-form");
     const registerCancelBtn = document.getElementById("register-cancel");
     const publishCancelBtn = document.getElementById("publish-cancel");
     const publishForm = document.getElementById("publish-form");
 
+    const userMenu = document.getElementById("user-menu");
+    const userMenuToggle = document.getElementById("user-menu-toggle");
+    const userMenuPanel = document.getElementById("user-menu-panel");
+
+    const menuPublishBtn = document.getElementById("menu-publish");
+    const menuMyItemsBtn = document.getElementById("menu-my-items");
+    const menuArchivesBtn = document.getElementById("menu-archives");
+    const menuFavoritesBtn = document.getElementById("menu-favorites");
+    const menuOffersBtn = document.getElementById("menu-offers");
+    const menuDiscussionsBtn = document.getElementById("menu-discussions");
+    const menuStatsBtn = document.getElementById("menu-stats");
+
+
+
     // Ouvrir le panneau de login
     loginBtn?.addEventListener("click", () => {
         navigateTo("/login");
     });
-
+ // Annuler login
+    const loginCancelBtn = document.getElementById("login-cancel");
+    loginCancelBtn?.addEventListener("click", () => {
+        closeLoginPanel();
+    });
     // Ouvrir le panneau d'inscription
     registerBtn?.addEventListener("click", () => {
         navigateTo("/register");
@@ -464,7 +514,7 @@ function initAuth() {
     });
 
     // Bouton pour publier une annonce
-    publishBtn?.addEventListener("click", () => {
+    menuPublishBtn?.addEventListener("click", () => {
         if (!authState.user) {
             alert("Vous devez être connecté pour publier une annonce");
             return;
@@ -481,6 +531,104 @@ function initAuth() {
     // Soumission du formulaire de publication
     publishForm?.addEventListener("submit", handlePublishSubmit);
 }
+function initAnnonceActionButtons(rootElement, annonce) {
+    if (!rootElement) return;
+
+    const btnBuy     = rootElement.querySelector(".btn-buy");
+    const btnOffer   = rootElement.querySelector(".btn-offer");
+    const btnMessage = rootElement.querySelector(".btn-message");
+
+    // Acheter maintenant
+    btnBuy?.addEventListener("click", () => {
+        runProtectedAction(() => {
+            //  ici, plus tard : logique d'achat
+            alert(`Achat de l'annonce #${annonce.id} (à implémenter)`);
+        });
+    });
+
+    // Faire une offre
+    btnOffer?.addEventListener("click", () => {
+        runProtectedAction(() => {
+            //  ici, plus tard : ouvrir formulaire d'offre
+            alert(`Faire une offre sur l'annonce #${annonce.id} (à implémenter)`);
+        });
+    });
+
+    // Contacter le vendeur
+    btnMessage?.addEventListener("click", () => {
+        runProtectedAction(() => {
+            //  ici, plus tard : ouvrir la messagerie
+            alert(`Contacter le vendeur de l'annonce #${annonce.id} (à implémenter)`);
+        });
+    });
+}
+
+
+function initUserMenu() {
+    const userMenu = document.getElementById("user-menu");
+    const userMenuToggle = document.getElementById("user-menu-toggle");
+    const userMenuPanel = document.getElementById("user-menu-panel");
+
+    if (!userMenu || !userMenuToggle || !userMenuPanel) {
+        console.warn("Menu utilisateur introuvable dans le DOM");
+        return;
+    }
+    //
+    // //  Ouvrir / fermer au clic
+    // userMenuToggle.addEventListener("click", (e) => {
+    //     e.stopPropagation(); // évite la fermeture immédiate
+    //     userMenuPanel.classList.toggle("show");
+    // });
+
+    //  Ouvrir au survol du bouton
+    userMenuToggle.addEventListener("mouseenter", () => {
+        userMenuPanel.classList.add("show");
+    });
+
+    // //  Fermer quand la souris sort du bloc entier (bouton + panel)
+    // userMenu.addEventListener("mouseleave", () => {
+    //     userMenuPanel.classList.remove("show");
+    // });
+
+    //  Fermer quand on clique ailleurs sur la page
+    document.addEventListener("click", (e) => {
+        if (!userMenu.contains(e.target)) {
+            userMenuPanel.classList.remove("show");
+        }
+    });
+}
+
+
+// Initialise les clics sur les catégories de la page d'accueil
+function initHomeCategoryFilters() {
+    // Sélectionne tous les éléments qui ont un data-category
+    const chips = document.querySelectorAll("[data-category]");
+
+    if (!chips.length) {
+        console.warn("Aucune catégorie avec data-category trouvée sur la page d'accueil");
+        return;
+    }
+
+    chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            const categoryName = chip.dataset.category;
+            if (!categoryName) return;
+
+            // On va sur la page /annonces
+            navigateTo("/annonces");
+
+            //  On remplit le champ de filtre catégorie
+            const categoryInput = document.getElementById("category-filter");
+            if (categoryInput) {
+                categoryInput.value = categoryName;
+            }
+
+            //  On applique les filtres (utilise ta fonction existante)
+            filterAnnonces();
+        });
+    });
+}
+
 
 // Fonction pour formater la date
 function formatDate(dateString) {
@@ -546,6 +694,11 @@ function createAnnonceCard(item) {
             <div class="date-section">
                 <span class="date-label">Fin de l'enchère:</span>
                 <span class="date-value">${formatDate(item.end_date)}</span>
+            </div>
+             <div class="annonce-actions">
+                <button id="btn-buy" class="btn-buy">Acheter maintenant</button>
+                <button id="btn-offer" class="btn-offer">Faire une offre</button>
+                <button id="btn-message" class="btn-message">💬</button>
             </div>
         </div>
     `;
@@ -655,9 +808,20 @@ function showAnnonceDetail(annonceId) {
                     <span class="date-label">Fin de l'enchère :</span>
                     <span class="date-value">${formatDate(item.end_date)}</span>
                 </div>
+                
+                <div class="annonce-detail-actions">
+                
+                    <div class="annonce-actions">
+                        <button id="btn-buy" class="btn-buy">Acheter maintenant</button>
+                        <button id="btn-offer" class="btn-offer">Faire une offre</button>
+                        <button id="btn-message" class="btn-message">💬</button>
+                    </div>
+                </div>
             </div>
         `;
     }
+    initAnnonceActionButtons(detailContent, item);
+
 
     // On cache la liste, on affiche la page détail
     listContainer.classList.add("hidden");
@@ -677,7 +841,7 @@ function initBackButton() {
 
     backBtn.addEventListener("click", () => {
         // On masque la page détail
-        navigateTo("/");
+        navigateTo("/annonces");
         detailSection.classList.add("hidden");
 
         // On ré-affiche la liste des annonces
@@ -793,6 +957,16 @@ function navigateTo(url) {
     router();
 }
 
+function initHeroActions() {
+    //  Bouton "Découvrir les annonces"
+    const heroDiscoverBtn = document.getElementById("hero-discover");
+    heroDiscoverBtn?.addEventListener("click", () => {
+        navigateTo("/annonces");
+
+
+    });
+}
+
 // Charger les annonces au chargement de la page
 document.addEventListener("DOMContentLoaded", () => {
     loadAnnonces();
@@ -800,9 +974,13 @@ document.addEventListener("DOMContentLoaded", () => {
     initAnnonceClick();
     initBackButton();
     initAuth();
+    initHeroActions();
+    initHomeCategoryFilters();
+    initUserMenu();
 });
 
-// ✅ Gérer le bouton précédent/suivant du navigateur
+
+//  Gérer le bouton précédent/suivant du navigateur
 window.addEventListener("popstate", () => {
     router();
 });
@@ -810,14 +988,16 @@ window.addEventListener("popstate", () => {
 function router() {
     const path = window.location.pathname;
 
-    const filterSection = document.getElementById("filter");
-    const listContainer = document.getElementById("annonces-container");
-    const detailSection = document.getElementById("annonce-detail");
-    const loginPanel = document.getElementById("login-panel");
-    const registerPanel = document.getElementById("register-panel");
-    const publishPanel = document.getElementById("publish-panel");
+    const filterSection   = document.getElementById("filter");
+    const listContainer   = document.getElementById("annonces-container");
+    const detailSection   = document.getElementById("annonce-detail");
+    const loginPanel      = document.getElementById("login-panel");
+    const registerPanel   = document.getElementById("register-panel");
+    const publishPanel    = document.getElementById("publish-panel");
+    const homePage        = document.getElementById("home-page");
+    const annoncesPage    = document.getElementById("annonces-page");
 
-    // On commence par tout cacher
+    // On commence par cacher les blocs "fonctionnels"
     filterSection?.classList.add("hidden");
     listContainer?.classList.add("hidden");
     detailSection?.classList.add("hidden");
@@ -825,10 +1005,17 @@ function router() {
     registerPanel?.classList.add("hidden");
     publishPanel?.classList.add("hidden");
 
+    // Par défaut : on affiche la page d'accueil, on cache la page annonces
+    homePage?.classList.remove("hidden");
+    annoncesPage?.classList.add("hidden");
+
     // 1️⃣ Route détail : /annonces/123
     const match = path.match(/^\/annonces\/(\d+)$/);
     if (match) {
         const annonceId = match[1];
+        homePage?.classList.add("hidden");
+        annoncesPage?.classList.remove("hidden");
+
         showAnnonceDetail(annonceId);
         return;
     }
@@ -851,8 +1038,11 @@ function router() {
         return;
     }
 
-    // 5️⃣ Routes accueil : "/" ou "/annonces"
-    if (path === "/" || path === "/annonces") {
+    // 5️⃣ Route /annonces => on affiche filtres + liste
+    if (path === "/annonces") {
+        homePage?.classList.add("hidden");
+        annoncesPage?.classList.remove("hidden");
+
         filterSection?.classList.remove("hidden");
         listContainer?.classList.remove("hidden");
 
@@ -860,10 +1050,19 @@ function router() {
         return;
     }
 
-    // 6️⃣ Routes inconnues (optionnel)
+    // 6️⃣ Route "/" => seulement la page d'accueil (homePage déjà visible)
+    if (path === "/") {
+        // on laisse homePage visible, annoncesPage cachée
+        return;
+    }
+
+    //  Routes inconnues
+    homePage?.classList.add("hidden");
+    annoncesPage?.classList.remove("hidden");
     listContainer?.classList.remove("hidden");
     listContainer.innerHTML = "<p>Page introuvable</p>";
 }
+
 
 
 

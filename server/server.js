@@ -9,6 +9,7 @@
 const express = require("express");
 const path = require("path");
 const cors = require("cors");
+const helmet = require("helmet");
 const http = require("http");
 const { Server } = require("socket.io");
 
@@ -20,8 +21,23 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
-        origin: "*",
-        methods: ["GET", "POST"]
+        origin: function (origin, callback) {
+            // Autoriser les requêtes sans origine
+            if (!origin) return callback(null, true);
+            
+            // Vérifier si l'origine est dans la liste autorisée
+            const allowedOrigins = process.env.ALLOWED_ORIGINS 
+                ? process.env.ALLOWED_ORIGINS.split(',') 
+                : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+            
+            if (allowedOrigins.indexOf(origin) !== -1) {
+                callback(null, true);
+            } else {
+                callback(new Error('Origine non autorisée par CORS'));
+            }
+        },
+        methods: ["GET", "POST"],
+        credentials: true
     }
 });
 
@@ -33,8 +49,48 @@ app.set("io", io);
 
 // ----- MIDDLEWARES GLOBAUX ----- //
 
+// ⚠️ SÉCURITÉ : Helmet sécurise les en-têtes HTTP pour protéger contre diverses vulnérabilités
+// Helmet configure automatiquement plusieurs en-têtes de sécurité :
+// - X-Content-Type-Options: empêche le "MIME sniffing"
+// - X-Frame-Options: protège contre les attaques de clickjacking
+// - X-XSS-Protection: active la protection XSS du navigateur
+// - Strict-Transport-Security: force HTTPS (si configuré)
+// - Content-Security-Policy: contrôle quelles ressources peuvent être chargées
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'"], // 'unsafe-inline' nécessaire pour les styles inline
+            scriptSrc: ["'self'"],
+            imgSrc: ["'self'", "data:", "https:"], // Autorise les images depuis HTTPS et data URIs
+            connectSrc: ["'self'"] // Autorise les connexions WebSocket/Socket.IO depuis la même origine
+        }
+    },
+    crossOriginEmbedderPolicy: false // Désactivé pour permettre Socket.IO et autres ressources externes
+}));
+
 // Autorise les requêtes venant d'autres origines (utile pour fetch)
-app.use(cors());
+// ⚠️ SÉCURITÉ : Limiter aux origines autorisées uniquement
+const allowedOrigins = process.env.ALLOWED_ORIGINS 
+    ? process.env.ALLOWED_ORIGINS.split(',') 
+    : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+
+app.use(cors({
+    origin: function (origin, callback) {
+        // Autoriser les requêtes sans origine (ex: Postman, applications mobiles)
+        if (!origin) return callback(null, true);
+        
+        // Vérifier si l'origine est dans la liste autorisée
+        if (allowedOrigins.indexOf(origin) !== -1) {
+            callback(null, true);
+        } else {
+            callback(new Error('Origine non autorisée par CORS'));
+        }
+    },
+    credentials: true, // Permet l'envoi de cookies/credentials
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
 
 // Permet de parser le JSON envoyé dans le body des requêtes
 app.use(express.json());

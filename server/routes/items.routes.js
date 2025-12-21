@@ -1,4 +1,4 @@
-// server/routes/items.routes.js
+ // server/routes/items.routes.js
 // Routes pour les annonces (items)
 
 const express = require("express");
@@ -16,4 +16,6 @@ router.get("/:id", itemsController.getItemById);
 router.post("/", authMiddleware, itemsController.createItem);
 
 module.exports = router;
+
+
 

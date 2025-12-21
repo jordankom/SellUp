@@ -29,20 +29,31 @@ server.use(express.json());
 // Logger custom pour voir passer les requêtes dans la console
 server.use(logger);
 
-// ----- FICHIERS STATIQUES (FRONTEND) ----- //
-
-// Sert tout ce qui est dans /public (index.html, server.js, style.css, images, etc.)
-server.use(express.static(path.join(__dirname, "../public")));
-
 // ----- ROUTES API ----- //
 
 // Toutes les routes d'API sont préfixées par /api
 // Exemple : GET /api/health
 server.use("/api", apiRoutes);
 
+// ----- FICHIERS STATIQUES (FRONTEND) ----- //
+
+// Sert tout ce qui est dans /public (index.html, app.js, style.css, images, etc.)
+// Mais seulement pour les fichiers qui existent réellement
+server.use(express.static(path.join(__dirname, "../public"), {
+    // Ne pas renvoyer index.html automatiquement pour les fichiers qui n'existent pas
+    // On le gère manuellement dans le middleware catch-all ci-dessous
+    index: false
+}));
+
 // Si aucune route/API/fichier ne correspond, on renvoie index.html
-// et c'est le frontend (public/server.js) qui s'occupe du routing.
+// et c'est le frontend (public/app.js) qui s'occupe du routing.
+// Cela permet de gérer le routage côté client même lors d'un rafraîchissement (F5)
 server.use((req, res) => {
+    // Ne pas intercepter les routes API (elles sont déjà gérées plus haut)
+    if (req.path.startsWith("/api")) {
+        return res.status(404).json({ error: "Route API non trouvée" });
+    }
+    // Pour toutes les autres routes, renvoyer index.html pour le routage côté client
     res.sendFile(path.join(__dirname, "../public/index.html"));
 });
 

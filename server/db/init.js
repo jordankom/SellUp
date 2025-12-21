@@ -57,14 +57,38 @@ db.serialize(() => {
       location_city   TEXT,
       location_lat    REAL,
       location_lng    REAL,
+      image_url       TEXT,
       is_deleted      INTEGER DEFAULT 0,
       FOREIGN KEY (seller_id) REFERENCES users(id),
       FOREIGN KEY (category_id) REFERENCES categories(id)
     )
   `);
 
+    // Ajouter la colonne image_url si elle n'existe pas (pour les bases existantes)
+    db.run(`
+      ALTER TABLE items ADD COLUMN image_url TEXT
+    `, (err) => {
+        // Ignorer l'erreur si la colonne existe déjà
+        if (err && !err.message.includes('duplicate column')) {
+            console.warn("⚠️ Erreur lors de l'ajout de la colonne image_url:", err.message);
+        }
+    });
+
+    // ----- TABLE offers (offres / enchères) -----
+    db.run(`
+    CREATE TABLE IF NOT EXISTS offers (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      item_id         INTEGER NOT NULL,
+      buyer_id        INTEGER NOT NULL,
+      amount          REAL NOT NULL,
+      status          TEXT NOT NULL DEFAULT 'pending',  -- pending, accepted, rejected
+      created_at      TEXT NOT NULL,
+      FOREIGN KEY (item_id) REFERENCES items(id),
+      FOREIGN KEY (buyer_id) REFERENCES users(id)
+    )
+  `);
+
     // 🔹 Tu pourras plus tard ajouter ici :
-    // - TABLE offers (offres / enchères)
     // - TABLE messages (messagerie)
     // - TABLE favorites, cart, transactions, etc.
 

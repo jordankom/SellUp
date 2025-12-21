@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Groupe11 - Projet Enchères</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
 <header>
@@ -108,95 +108,7 @@
             </div>
         </section>
 
-        <!-- section article -->
-        <section class="home-section">
-            <h2 class="home-section-title">Trouvez l'article parfait</h2>
-
-            <div class="home-chip-grid">
-
-                <div class="home-chip" data-category="Ordinateurs">
-                    <div class="home-chip-circle">
-                        <img src="assets/home/ipad.png" alt="Tablettes" />
-                    </div>
-                    <span class="home-chip-label">Ordinateurs et tablettes</span>
-                </div>
-
-                <div class="home-chip" data-category="Jeux">
-                    <div class="home-chip-circle">
-                        <img src="assets/home/jouet.png" alt="Jeux" />
-                    </div>
-                    <span class="home-chip-label">Jeux</span>
-                </div>
-
-                <div class="home-chip" data-category="Smartphones">
-                    <div class="home-chip-circle">
-                        <img src="assets/home/smartphone.png" alt="Smartphones" />
-                    </div>
-                    <span class="home-chip-label">Smartphones</span>
-                </div>
-
-                <div class="home-chip" data-category="Montres & bijoux">
-                    <div class="home-chip-circle">
-                        <img src="assets/home/bijoux.png" alt="Montres et bijoux" />
-                    </div>
-                    <span class="home-chip-label">Montres et bijoux</span>
-                </div>
-
-                <div class="home-chip" data-category="Maison & jardin">
-                    <div class="home-chip-circle">
-                        <img src="assets/home/chair.png" alt="Maison et jardin" />
-                    </div>
-                    <span class="home-chip-label">Maison et jardin</span>
-                </div>
-
-                <div class="home-chip" data-category="Consoles & jeux">
-                    <div class="home-chip-circle">
-                        <img src="assets/home/ps5.png" alt="Consoles" />
-                    </div>
-                    <span class="home-chip-label">Consoles et jeux vidéo</span>
-                </div>
-
-                <div class="home-chip" data-category="Cartes à collectionner">
-                    <div class="home-chip-circle">
-                        <img src="assets/home/cartes.png" alt="Cartes" />
-                    </div>
-                    <span class="home-chip-label">Cartes à collectionner</span>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- MARQUES / TYPES POPULAIRES -->
-    <section class="home-section">
-        <h2 class="home-section-title">Marques tendance sur SellUp</h2>
-
-        <div class="home-chip-grid">
-            <div class="home-chip">
-                <div class="home-chip-circle">🍏</div>
-                <p class="home-chip-label">Apple</p>
-            </div>
-            <div class="home-chip">
-                <div class="home-chip-circle">📸</div>
-                <p class="home-chip-label">Photo & vidéo</p>
-            </div>
-            <div class="home-chip">
-                <div class="home-chip-circle">🕹️</div>
-                <p class="home-chip-label">Gaming</p>
-            </div>
-            <div class="home-chip">
-                <div class="home-chip-circle">👟</div>
-                <p class="home-chip-label">Sneakers</p>
-            </div>
-            <div class="home-chip">
-                <div class="home-chip-circle">🧸</div>
-                <p class="home-chip-label">Jouets</p>
-            </div>
-            <div class="home-chip">
-                <div class="home-chip-circle">🎧</div>
-                <p class="home-chip-label">Audio</p>
-            </div>
-        </div>
-    </section>
+        <!-- seules les catégories principales sont conservées -->
     </section>
 
     <!-- SECTION ANNONCES (CACHÉE PAR DÉFAUT SUR LA PAGE D'ACCUEIL) -->
@@ -333,6 +245,11 @@
                 <input type="text" id="publish-city" placeholder="Ex: Paris" />
             </div>
             <div class="form-group">
+                <label for="publish-image-url">URL de l'image</label>
+                <input type="url" id="publish-image-url" placeholder="https://exemple.com/image.jpg" />
+                <p class="form-hint">Entrez l'URL d'une image pour votre annonce</p>
+            </div>
+            <div class="form-group">
                 <label for="publish-end-date">Fin de l'enchère</label>
                 <input type="datetime-local" id="publish-end-date" required />
             </div>
@@ -351,60 +268,31 @@
     <div id="annonce-detail-content"></div>
 </section>
 
+<!-- Modal pour faire une offre (cachée par défaut) -->
+<section id="offer-modal" class="offer-modal hidden">
+    <div class="offer-modal-content">
+        <h2>Faire une offre</h2>
+        <form id="offer-form" class="offer-form">
+            <div class="form-group">
+                <label for="offer-amount">Montant de l'offre (€)</label>
+                <input type="number" id="offer-amount" placeholder="0.00" min="0" step="0.01" required />
+                <p id="offer-min-price" class="offer-min-price"></p>
+            </div>
+            <p id="offer-error" class="offer-error hidden"></p>
+            <div class="offer-actions">
+                <button type="submit" class="btn-primary">Soumettre l'offre</button>
+                <button type="button" id="offer-cancel" class="btn-secondary">Annuler</button>
+            </div>
+        </form>
+    </div>
+</section>
+
 <!-- Overlay pour login/register/publish (si utilisé) -->
 <div id="login-overlay" class="login-overlay hidden"></div>
 
 <script src="app.js"></script>
 <footer class="footer">
-    <div class="footer-container">
-
-        <div class="footer-column">
-            <h3>Acheter</h3>
-            <a href="#">Conseils de sécurité</a>
-            <a href="#">Boutiques SellUp</a>
-            <a href="#">Plan du site</a>
-        </div>
-
-        <div class="footer-column">
-            <h3>Vendre</h3>
-            <a href="#">Vendre sur SellUp</a>
-            <a href="#">Comment vendre</a>
-            <a href="#">Outils de vente</a>
-            <a href="#">Espace professionnels</a>
-            <a href="#">Espace livraison</a>
-        </div>
-
-        <div class="footer-column">
-            <h3>À propos</h3>
-            <a href="#">Mentions légales</a>
-            <a href="#">Confidentialité</a>
-            <a href="#">Affiliation</a>
-            <a href="#">Propriété intellectuelle</a>
-            <a href="#">Carrières</a>
-        </div>
-
-        <div class="footer-column">
-            <h3>Aide</h3>
-            <a href="#">Support client</a>
-            <a href="#">Questions fréquentes</a>
-            <a href="#">Communauté</a>
-        </div>
-
-        <div class="footer-column">
-            <h3>Sit​e</h3>
-            <div class="footer-country">
-                🇧🇪 Belgique ▼
-            </div>
-        </div>
-    </div>
-
-    <div class="footer-bottom">
-        © 2025 SellUp. Tous droits réservés.
-        <a href="#">Accessibilité</a> •
-        <a href="#">Conditions d’utilisation</a> •
-        <a href="#">Données personnelles</a> •
-        <a href="#">Cookies</a>
-    </div>
+    <div class="footer-bottom">© 2025 SellUp. Tous droits réservés.</div>
 </footer>
 
 

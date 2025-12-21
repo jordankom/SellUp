@@ -24,11 +24,6 @@
             <div id="user-menu-panel" class="user-menu-panel">
                 <button class="user-menu-item" id="menu-publish">📝 Publier une annonce</button>
                 <button class="user-menu-item" id="menu-my-items">📦 Mes annonces</button>
-                <button class="user-menu-item" id="menu-archives">📁 Archives</button>
-                <button class="user-menu-item" id="menu-favorites">⭐ Favoris</button>
-                <button class="user-menu-item" id="menu-offers">💶 Mes offres</button>
-                <button class="user-menu-item" id="menu-discussions">💬 Discussions</button>
-                <button class="user-menu-item" id="menu-stats">📊 Statistiques du compte</button>
             </div>
         </div>
 
@@ -266,6 +261,17 @@
 <section id="annonce-detail" class="annonce-detail hidden">
     <button id="back-to-list" class="btn-back">← Retour aux annonces</button>
     <div id="annonce-detail-content"></div>
+</section>
+
+<!-- Page Mes annonces (cachée par défaut) -->
+<section id="mes-annonces-page" class="mes-annonces-page hidden">
+    <div class="mes-annonces-header">
+        <h2>📦 Mes annonces</h2>
+        <button id="back-from-mes-annonces" class="btn-back">← Retour</button>
+    </div>
+    <div id="mes-annonces-loading" class="loading">Chargement de vos annonces...</div>
+    <div id="mes-annonces-error" class="error" style="display: none;"></div>
+    <div id="mes-annonces-container" class="annonces-container"></div>
 </section>
 
 <!-- Modal pour faire une offre (cachée par défaut) -->

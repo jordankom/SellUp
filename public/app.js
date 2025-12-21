@@ -74,7 +74,9 @@ function updateAuthUI() {
 
 
     if (authState.user) {
-        userLabel.textContent = `Connecté en tant que ${authState.user.username}`;
+        // Échapper le nom d'utilisateur pour éviter XSS
+        const safeUsername = escapeHtml(authState.user.username);
+        userLabel.textContent = `Connecté en tant que ${safeUsername}`;
         loginBtn.classList.add("hidden");
         logoutBtn.classList.remove("hidden");
         //publishBtn.classList.remove("hidden");
@@ -268,8 +270,8 @@ async function handleRegisterSubmit(event) {
         const data = await response.json();
         
         if (!response.ok || !data.success) {
-            const msg = data.message || "Erreur lors de l'inscription.";
-            errorEl.textContent = msg;
+            const msg = data.message || data.error || "Erreur lors de l'inscription.";
+            errorEl.textContent = escapeHtml(msg); // Échapper les messages du serveur
             errorEl.classList.remove("hidden");
             return;
         }
@@ -324,8 +326,8 @@ async function handleLoginSubmit(event) {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            const msg = data.message || "Erreur de connexion.";
-            errorEl.textContent = msg;
+            const msg = data.message || data.error || "Erreur de connexion.";
+            errorEl.textContent = escapeHtml(msg); // Échapper les messages du serveur
             errorEl.classList.remove("hidden");
             return;
         }
@@ -366,7 +368,7 @@ async function handlePublishSubmit(event) {
     const description = descriptionInput.value.trim();
     const price_initial = parseFloat(priceInput.value);
     const location_city = cityInput.value.trim();
-    const image_url = imageUrlInput.value.trim();
+    const image_url_raw = imageUrlInput.value.trim();
     const end_date = endDateInput.value;
 
     // Validations
@@ -394,17 +396,29 @@ async function handlePublishSubmit(event) {
         return;
     }
 
+    // Valider l'URL de l'image si fournie
+    let image_url = null;
+    if (image_url_raw) {
+        const urlValidation = validateUrl(image_url_raw);
+        if (!urlValidation.valid) {
+            errorEl.textContent = `Erreur URL image: ${urlValidation.error}`;
+            errorEl.classList.remove("hidden");
+            return;
+        }
+        image_url = urlValidation.url;
+    }
+
     try {
         errorEl.classList.add("hidden");
         errorEl.textContent = "";
 
-        // Créer l'objet de données
+        // Créer l'objet de données (les données sont déjà validées)
         const itemData = {
-            title,
-            description,
+            title: title, // Le serveur nettoiera
+            description: description, // Le serveur nettoiera
             price_initial,
             location_city: location_city || null,
-            image_url: image_url || null,
+            image_url: image_url, // Déjà validé
             end_date: new Date(end_date).toISOString()
         };
 
@@ -427,7 +441,7 @@ async function handlePublishSubmit(event) {
 
         if (!response.ok || !data.success) {
             const msg = data.error || data.message || "Erreur lors de la création de l'annonce.";
-            errorEl.textContent = msg;
+            errorEl.textContent = escapeHtml(msg); // Échapper les messages du serveur
             errorEl.classList.remove("hidden");
             return;
         }
@@ -475,11 +489,6 @@ function initAuth() {
 
     const menuPublishBtn = document.getElementById("menu-publish");
     const menuMyItemsBtn = document.getElementById("menu-my-items");
-    const menuArchivesBtn = document.getElementById("menu-archives");
-    const menuFavoritesBtn = document.getElementById("menu-favorites");
-    const menuOffersBtn = document.getElementById("menu-offers");
-    const menuDiscussionsBtn = document.getElementById("menu-discussions");
-    const menuStatsBtn = document.getElementById("menu-stats");
 
 
 
@@ -523,6 +532,15 @@ function initAuth() {
             return;
         }
         navigateTo("/publish");
+    });
+
+    // Bouton pour voir mes annonces
+    menuMyItemsBtn?.addEventListener("click", () => {
+        if (!authState.user) {
+            alert("Vous devez être connecté pour voir vos annonces");
+            return;
+        }
+        navigateTo("/mes-annonces");
     });
 
     // Bouton d'annulation du formulaire de publication
@@ -714,10 +732,11 @@ function createAnnonceCard(item) {
     card.className = "annonce-card";
     card.dataset.id = item.id;
 
+    const sanitizedImageUrl = item.image_url ? sanitizeUrl(item.image_url) : '';
     card.innerHTML = `
-        ${item.image_url ? `
+        ${sanitizedImageUrl ? `
             <div class="annonce-image-container">
-                <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" class="annonce-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'400\\' height=\\'300\\'%3E%3Crect fill=\\'%23e5e7eb\\' width=\\'400\\' height=\\'300\\'/%3E%3Ctext fill=\\'%239ca3af\\' font-family=\\'sans-serif\\' font-size=\\'20\\' x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' dominant-baseline=\\'middle\\'%3EAucune image%3C/text%3E%3C/svg%3E';" />
+                <img src="${sanitizedImageUrl}" alt="${escapeHtml(item.title)}" class="annonce-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'400\\' height=\\'300\\'%3E%3Crect fill=\\'%23e5e7eb\\' width=\\'400\\' height=\\'300\\'/%3E%3Ctext fill=\\'%239ca3af\\' font-family=\\'sans-serif\\' font-size=\\'20\\' x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' dominant-baseline=\\'middle\\'%3EAucune image%3C/text%3E%3C/svg%3E';" />
             </div>
         ` : ''}
         <div class="annonce-header">
@@ -764,11 +783,84 @@ function createAnnonceCard(item) {
     return card;
 }
 
-// Fonction pour échapper le HTML (sécurité)
+// Fonction pour échapper le HTML (sécurité XSS)
 function escapeHtml(text) {
+    if (text == null || text === undefined) {
+        return '';
+    }
     const div = document.createElement("div");
-    div.textContent = text;
+    div.textContent = String(text);
     return div.innerHTML;
+}
+
+// Fonction pour valider et nettoyer une URL (protection XSS)
+function sanitizeUrl(url) {
+    if (!url || typeof url !== 'string') {
+        return '';
+    }
+    
+    // Supprimer les espaces et caractères de contrôle
+    url = url.trim();
+    
+    // Vérifier que l'URL ne commence pas par des protocoles dangereux
+    const dangerousProtocols = ['javascript:', 'data:', 'vbscript:', 'file:', 'about:'];
+    const lowerUrl = url.toLowerCase();
+    
+    for (const protocol of dangerousProtocols) {
+        if (lowerUrl.startsWith(protocol)) {
+            console.warn(`⚠️ URL dangereuse bloquée: ${url}`);
+            return '';
+        }
+    }
+    
+    // Vérifier que l'URL commence par http:// ou https://
+    if (!lowerUrl.startsWith('http://') && !lowerUrl.startsWith('https://')) {
+        // Si ce n'est pas une URL complète, retourner vide pour sécurité
+        return '';
+    }
+    
+    // Échapper les caractères spéciaux dans l'URL pour l'attribut HTML
+    return escapeHtml(url);
+}
+
+// Fonction pour valider une URL avant l'envoi au serveur
+function validateUrl(url) {
+    if (!url || typeof url !== 'string') {
+        return { valid: false, error: 'URL vide' };
+    }
+    
+    url = url.trim();
+    
+    if (url === '') {
+        return { valid: true, url: null }; // URL optionnelle
+    }
+    
+    // Vérifier les protocoles dangereux
+    const dangerousProtocols = ['javascript:', 'data:', 'vbscript:', 'file:', 'about:'];
+    const lowerUrl = url.toLowerCase();
+    
+    for (const protocol of dangerousProtocols) {
+        if (lowerUrl.startsWith(protocol)) {
+            return { valid: false, error: `Protocole non autorisé: ${protocol}` };
+        }
+    }
+    
+    // Vérifier que l'URL commence par http:// ou https://
+    if (!lowerUrl.startsWith('http://') && !lowerUrl.startsWith('https://')) {
+        return { valid: false, error: 'L\'URL doit commencer par http:// ou https://' };
+    }
+    
+    // Valider le format de l'URL avec une regex simple
+    try {
+        const urlObj = new URL(url);
+        // Vérifier que le hostname n'est pas vide
+        if (!urlObj.hostname) {
+            return { valid: false, error: 'URL invalide' };
+        }
+        return { valid: true, url: url };
+    } catch (e) {
+        return { valid: false, error: 'Format d\'URL invalide' };
+    }
 }
 
 // Fonction pour charger les annonces
@@ -809,8 +901,10 @@ async function loadAnnonces() {
 }
 
 // Fonction pour afficher les annonces
-function displayAnnonces(annonces) {
-    const containerEl = document.getElementById("annonces-container");
+function displayAnnonces(annonces, containerEl = null) {
+    if (!containerEl) {
+        containerEl = document.getElementById("annonces-container");
+    }
     containerEl.innerHTML = "";
 
     if (annonces.length === 0) {
@@ -824,7 +918,10 @@ function displayAnnonces(annonces) {
         });
     }
 
-    updateFilterCount(annonces.length);
+    // Mettre à jour le compteur seulement si on est sur la page principale
+    if (!containerEl || containerEl.id === "annonces-container") {
+        updateFilterCount(annonces.length);
+    }
 }
 
 //afficher les détails d'une annonce
@@ -841,10 +938,11 @@ function showAnnonceDetail(annonceId) {
     } else {
         const statusBadge = getStatusBadge(item.status);
 
+        const sanitizedImageUrl = item.image_url ? sanitizeUrl(item.image_url) : '';
         detailContent.innerHTML = `
-            ${item.image_url ? `
+            ${sanitizedImageUrl ? `
                 <div class="annonce-detail-image-container">
-                    <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" class="annonce-detail-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'800\\' height=\\'600\\'%3E%3Crect fill=\\'%23e5e7eb\\' width=\\'800\\' height=\\'600\\'/%3E%3Ctext fill=\\'%239ca3af\\' font-family=\\'sans-serif\\' font-size=\\'24\\' x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' dominant-baseline=\\'middle\\'%3EAucune image%3C/text%3E%3C/svg%3E';" />
+                    <img src="${sanitizedImageUrl}" alt="${escapeHtml(item.title)}" class="annonce-detail-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'800\\' height=\\'600\\'%3E%3Crect fill=\\'%23e5e7eb\\' width=\\'800\\' height=\\'600\\'/%3E%3Ctext fill=\\'%239ca3af\\' font-family=\\'sans-serif\\' font-size=\\'24\\' x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' dominant-baseline=\\'middle\\'%3EAucune image%3C/text%3E%3C/svg%3E';" />
                 </div>
             ` : ''}
             <div class="annonce-detail-header">
@@ -1156,7 +1254,7 @@ async function handleOfferSubmit(event) {
         
         if (!response.ok || !data.success) {
             const errorMsg = data.error || data.message || "Erreur lors de la création de l'enchère";
-            offerError.textContent = errorMsg;
+            offerError.textContent = escapeHtml(errorMsg); // Échapper les messages du serveur
             offerError.classList.remove("hidden");
             isSubmittingOffer = false;
             submitButton.disabled = false;
@@ -1271,6 +1369,61 @@ function initOfferModal() {
     });
 }
 
+// Charger les annonces de l'utilisateur
+async function loadMyAnnonces() {
+    const loadingEl = document.getElementById("mes-annonces-loading");
+    const errorEl = document.getElementById("mes-annonces-error");
+    const containerEl = document.getElementById("mes-annonces-container");
+
+    if (!authState.user || !authState.accessToken) {
+        errorEl.textContent = "Vous devez être connecté pour voir vos annonces";
+        errorEl.style.display = "block";
+        loadingEl.style.display = "none";
+        return;
+    }
+
+    try {
+        loadingEl.style.display = "block";
+        errorEl.style.display = "none";
+        containerEl.innerHTML = "";
+
+        const response = await fetch(`${API_BASE_URL}/items/my`, {
+            headers: {
+                "Authorization": `Bearer ${authState.accessToken}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Erreur HTTP: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        loadingEl.style.display = "none";
+
+        if (data.success && data.items && data.items.length > 0) {
+            displayAnnonces(data.items, containerEl);
+        } else {
+            containerEl.innerHTML = '<p class="no-annonces">Vous n\'avez pas encore créé d\'annonce.</p>';
+        }
+    } catch (error) {
+        console.error("Erreur lors du chargement de vos annonces:", error);
+        loadingEl.style.display = "none";
+        errorEl.textContent = `Erreur: ${error.message}`;
+        errorEl.style.display = "block";
+    }
+}
+
+// Initialiser le bouton retour de la page mes annonces
+function initBackFromMesAnnonces() {
+    const backBtn = document.getElementById("back-from-mes-annonces");
+    if (backBtn) {
+        backBtn.addEventListener("click", () => {
+            navigateTo("/");
+        });
+    }
+}
+
 // Charger les annonces au chargement de la page
 document.addEventListener("DOMContentLoaded", () => {
     loadAnnonces();
@@ -1282,6 +1435,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initHomeCategoryFilters();
     initUserMenu();
     initOfferModal();
+    initBackFromMesAnnonces();
 });
 
 
@@ -1301,6 +1455,7 @@ function router() {
     const publishPanel    = document.getElementById("publish-panel");
     const homePage        = document.getElementById("home-page");
     const annoncesPage    = document.getElementById("annonces-page");
+    const mesAnnoncesPage = document.getElementById("mes-annonces-page");
 
     // On commence par cacher les blocs "fonctionnels"
     filterSection?.classList.add("hidden");
@@ -1309,8 +1464,9 @@ function router() {
     loginPanel?.classList.add("hidden");
     registerPanel?.classList.add("hidden");
     publishPanel?.classList.add("hidden");
+    mesAnnoncesPage?.classList.add("hidden");
 
-    // Par défaut : on affiche la page d'accueil, on cache la page annonces
+    // Par défaut : on affiche la page d'accueil, on cache les autres pages
     homePage?.classList.remove("hidden");
     annoncesPage?.classList.add("hidden");
 
@@ -1355,7 +1511,17 @@ function router() {
         return;
     }
 
-    // 6️⃣ Route "/" => seulement la page d'accueil (homePage déjà visible)
+    // 6️⃣ Route /mes-annonces => afficher les annonces de l'utilisateur
+    if (path === "/mes-annonces") {
+        homePage?.classList.add("hidden");
+        annoncesPage?.classList.add("hidden");
+        mesAnnoncesPage?.classList.remove("hidden");
+        
+        loadMyAnnonces();
+        return;
+    }
+
+    // 7️⃣ Route "/" => seulement la page d'accueil (homePage déjà visible)
     if (path === "/") {
         // on laisse homePage visible, annoncesPage cachée
         return;

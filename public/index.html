@@ -24,6 +24,7 @@
             <div id="user-menu-panel" class="user-menu-panel">
                 <button class="user-menu-item" id="menu-publish">📝 Créer une enchère</button>
                 <button class="user-menu-item" id="menu-my-items">📦 Mes enchères</button>
+                <button class="user-menu-item" id="menu-my-discussions">💬 Mes discussions</button>
             </div>
         </div>
 
@@ -267,11 +268,25 @@
 <section id="mes-annonces-page" class="mes-annonces-page hidden">
     <div class="mes-annonces-header">
         <h2>📦 Mes enchères</h2>
-        <button id="back-from-mes-annonces" class="btn-back">← Retour</button>
+        <div class="mes-annonces-header-actions">
+            <button id="view-messages-btn" class="btn-primary">💬 Mes messages</button>
+            <button id="back-from-mes-annonces" class="btn-back">← Retour</button>
+        </div>
     </div>
     <div id="mes-annonces-loading" class="loading">Chargement de vos enchères...</div>
     <div id="mes-annonces-error" class="error" style="display: none;"></div>
     <div id="mes-annonces-container" class="annonces-container"></div>
+</section>
+
+<!-- Page Mes messages (cachée par défaut) -->
+<section id="mes-messages-page" class="mes-messages-page hidden">
+    <div class="mes-messages-header">
+        <h2>💬 Mes discussions</h2>
+        <button id="back-from-mes-messages" class="btn-back">← Retour</button>
+    </div>
+    <div id="mes-messages-loading" class="loading">Chargement de vos discussions...</div>
+    <div id="mes-messages-error" class="error" style="display: none;"></div>
+    <div id="mes-messages-container" class="messages-container"></div>
 </section>
 
 <!-- Modal pour faire une offre (cachée par défaut) -->
@@ -289,6 +304,27 @@
                 <button type="submit" class="btn-primary">Soumettre l'offre</button>
                 <button type="button" id="offer-cancel" class="btn-secondary">Annuler</button>
             </div>
+        </form>
+    </div>
+</section>
+
+<!-- Modal pour le chat (cachée par défaut) -->
+<section id="chat-modal" class="chat-modal hidden">
+    <div class="chat-modal-content">
+        <div class="chat-header">
+            <h2>💬 Discussion</h2>
+            <button id="chat-close" class="chat-close-btn">×</button>
+        </div>
+        <div id="chat-item-info" class="chat-item-info"></div>
+        <div id="chat-messages-container" class="chat-messages-container">
+            <div class="chat-loading">Chargement des messages...</div>
+        </div>
+        <form id="chat-form" class="chat-form">
+            <div class="chat-input-group">
+                <textarea id="chat-message-input" class="chat-message-input" placeholder="Tapez votre message..." rows="3" required></textarea>
+                <button type="submit" class="chat-send-btn">Envoyer</button>
+            </div>
+            <p id="chat-error" class="chat-error hidden"></p>
         </form>
     </div>
 </section>

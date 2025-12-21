@@ -19,6 +19,7 @@ function getAllItems(req, res) {
             i.created_at,
             i.location_city,
             i.image_url,
+            i.seller_id,
             u.username as seller_username,
             c.name as category_name
         FROM items i
@@ -63,6 +64,7 @@ function getItemById(req, res) {
             i.created_at,
             i.location_city,
             i.image_url,
+            i.seller_id,
             u.username as seller_username,
             c.name as category_name
         FROM items i
@@ -231,6 +233,7 @@ function createItem(req, res) {
                         i.created_at,
                         i.location_city,
                         i.image_url,
+                        i.seller_id,
                         u.username as seller_username,
                         c.name as category_name
                     FROM items i
@@ -305,6 +308,7 @@ function getMyItems(req, res) {
             i.created_at,
             i.location_city,
             i.image_url,
+            i.seller_id,
             u.username as seller_username,
             c.name as category_name
         FROM items i

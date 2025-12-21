@@ -5,7 +5,7 @@
 const jwt = require("jsonwebtoken");
 
 // Même secret que dans auth.service.js
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-a-changer";
+const JWT_SECRET = process.env.JWT_SECRET ;
 
 /**
  * Middleware pour protéger une route.

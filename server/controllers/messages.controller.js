@@ -3,6 +3,11 @@
 
 const db = require("../db/database");
 
+// Fonction helper pour obtenir l'instance io depuis la requête
+function getIO(req) {
+    return req.app.get("io");
+}
+
 /**
  * Crée un nouveau message
  */
@@ -124,6 +129,16 @@ function createMessage(req, res) {
                                 return res.status(500).json({
                                     success: false,
                                     error: "Message créé mais erreur lors de la récupération"
+                                });
+                            }
+
+                            // Émettre l'événement WebSocket pour notifier les clients
+                            const io = getIO(req);
+                            if (io) {
+                                // Notifier tous les clients dans la room de l'item
+                                io.to(`item-${itemIdNum}`).emit("new-message", {
+                                    success: true,
+                                    message: message
                                 });
                             }
 

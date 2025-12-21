@@ -6,6 +6,138 @@ let currentChatRecipientId = null;
 let currentChatSellerId = null;
 let currentChatIsSeller = false;
 
+// Variable pour la connexion Socket.IO
+let socket = null;
+let socketConnected = false;
+
+// Initialiser la connexion Socket.IO
+function initSocketConnection() {
+    if (!authState.user || !authState.accessToken) {
+        return;
+    }
+    
+    // Si déjà connecté, ne pas reconnecter
+    if (socket && socketConnected) {
+        return;
+    }
+    
+    // Fermer l'ancienne connexion si elle existe
+    if (socket) {
+        socket.disconnect();
+    }
+    
+    // Créer une nouvelle connexion Socket.IO
+    socket = io({
+        auth: {
+            token: authState.accessToken
+        }
+    });
+    
+    socket.on("connect", () => {
+        console.log("✅ Connecté à Socket.IO");
+        socketConnected = true;
+        
+        // Rejoindre la room de l'item actuel si un chat est ouvert
+        if (currentChatItemId) {
+            socket.emit("join-item", currentChatItemId);
+        }
+    });
+    
+    socket.on("disconnect", () => {
+        console.log("❌ Déconnecté de Socket.IO");
+        socketConnected = false;
+    });
+    
+    socket.on("connect_error", (error) => {
+        console.error("❌ Erreur de connexion Socket.IO:", error.message);
+        socketConnected = false;
+    });
+    
+    // Écouter les nouveaux messages
+    socket.on("new-message", (data) => {
+        if (data.success && data.message) {
+            handleNewMessage(data.message);
+        }
+    });
+}
+
+// Fermer la connexion Socket.IO
+function closeSocketConnection() {
+    if (socket) {
+        socket.disconnect();
+        socket = null;
+        socketConnected = false;
+    }
+}
+
+// Gérer l'arrivée d'un nouveau message en temps réel
+function handleNewMessage(message) {
+    // Vérifier que le message concerne l'item actuellement ouvert
+    if (!currentChatItemId || Number(message.item_id) !== Number(currentChatItemId)) {
+        return;
+    }
+    
+    // Vérifier que l'utilisateur actuel est soit l'expéditeur soit le destinataire
+    const userId = authState.user ? Number(authState.user.id) : null;
+    if (!userId) return;
+    
+    const isSender = Number(message.sender_id) === userId;
+    const isRecipient = Number(message.recipient_id) === userId;
+    
+    if (!isSender && !isRecipient) {
+        return; // Le message ne nous concerne pas
+    }
+    
+    const chatMessagesContainer = document.getElementById("chat-messages-container");
+    if (!chatMessagesContainer) return;
+    
+    // Vérifier si le message existe déjà (pour éviter les doublons)
+    const existingMessage = chatMessagesContainer.querySelector(`[data-message-id="${message.id}"]`);
+    if (existingMessage) {
+        return; // Le message existe déjà
+    }
+    
+    // Ajouter le nouveau message à l'interface
+    const isOwnMessage = isSender;
+    const isSenderSeller = Number(message.sender_id) === Number(currentChatSellerId);
+    const messageClass = isOwnMessage ? 'chat-message own' : 'chat-message';
+    
+    // Déterminer le nom à afficher avec le rôle
+    let senderName;
+    if (isOwnMessage) {
+        senderName = `Vous (${currentChatIsSeller ? 'Vendeur' : 'Acheteur'})`;
+    } else {
+        const senderRole = isSenderSeller ? 'Vendeur' : 'Acheteur';
+        senderName = `${escapeHtml(message.sender_username || 'Anonyme')} (${senderRole})`;
+    }
+    
+    const date = new Date(message.created_at).toLocaleString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    const messageHTML = `
+        <div class="${messageClass}" data-message-id="${message.id}">
+            <div class="chat-message-header">
+                <span class="chat-message-sender">${senderName}</span>
+                <span class="chat-message-date">${date}</span>
+            </div>
+            <div class="chat-message-content">${escapeHtml(message.message)}</div>
+        </div>
+    `;
+    
+    // Ajouter le message à la fin
+    chatMessagesContainer.insertAdjacentHTML('beforeend', messageHTML);
+    
+    // Scroll vers le bas
+    setTimeout(() => {
+        chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+    }, 100);
+}
+
 // Ouvrir le modal de chat
 async function openChatModal(item) {
     const chatModal = document.getElementById("chat-modal");
@@ -20,6 +152,9 @@ async function openChatModal(item) {
         alert("Vous devez être connecté pour utiliser le chat");
         return;
     }
+    
+    // Initialiser la connexion Socket.IO si nécessaire
+    initSocketConnection();
     
     currentChatItemId = item.id;
     
@@ -72,6 +207,11 @@ async function openChatModal(item) {
     currentChatSellerId = sellerId;
     currentChatIsSeller = isSeller;
     
+    // Rejoindre la room Socket.IO pour cet item
+    if (socket && socketConnected) {
+        socket.emit("join-item", item.id);
+    }
+    
     // Charger les messages existants - cela déterminera automatiquement le recipient_id
     await loadChatMessages(item.id, sellerId, isSeller);
 }
@@ -81,6 +221,12 @@ function closeChatModal() {
     const chatModal = document.getElementById("chat-modal");
     if (chatModal) {
         chatModal.classList.add("hidden");
+        
+        // Quitter la room Socket.IO pour cet item
+        if (socket && socketConnected && currentChatItemId) {
+            socket.emit("leave-item", currentChatItemId);
+        }
+        
         currentChatItemId = null;
         currentChatRecipientId = null;
         currentChatSellerId = null;
@@ -170,7 +316,7 @@ async function loadChatMessages(itemId, sellerId, isSeller) {
                 });
                 
                 return `
-                    <div class="${messageClass}">
+                    <div class="${messageClass}" data-message-id="${msg.id}">
                         <div class="chat-message-header">
                             <span class="chat-message-sender">${senderName}</span>
                             <span class="chat-message-date">${date}</span>
@@ -262,7 +408,9 @@ async function handleChatSubmit(event) {
         messageInput.value = "";
         chatError.classList.add("hidden");
         
-        // Recharger les messages (recalculera le recipient_id si nécessaire)
+        // Le message sera ajouté automatiquement via Socket.IO
+        // Mais on recharge quand même pour s'assurer que tout est à jour
+        // (en particulier pour le recipient_id si nécessaire)
         await loadChatMessages(currentChatItemId, currentChatSellerId, currentChatIsSeller);
         
         // Réactiver le bouton

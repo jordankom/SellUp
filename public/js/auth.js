@@ -202,6 +202,11 @@ async function handleLoginSubmit(event) {
         saveAuthState();
         updateAuthUI();
         closeLoginPanel();
+        
+        // Initialiser la connexion Socket.IO après connexion
+        if (typeof initSocketConnection === 'function') {
+            initSocketConnection();
+        }
     } catch (error) {
         console.error("Erreur lors du login:", error);
         errorEl.textContent = "Erreur réseau ou serveur.";
@@ -215,6 +220,13 @@ function initAuth() {
 
     // 2. Mettre à jour l'UI
     updateAuthUI();
+    
+    // 3. Initialiser Socket.IO si l'utilisateur est déjà connecté
+    if (authState.user && authState.accessToken) {
+        if (typeof initSocketConnection === 'function') {
+            initSocketConnection();
+        }
+    }
 
     const loginBtn = document.getElementById("login-button");
     const registerBtn = document.getElementById("register-button");
@@ -259,6 +271,10 @@ function initAuth() {
 
     // Déconnexion
     logoutBtn?.addEventListener("click", () => {
+        // Fermer la connexion Socket.IO
+        if (typeof closeSocketConnection === 'function') {
+            closeSocketConnection();
+        }
         clearAuthState();
         updateAuthUI();
         navigateTo("/");

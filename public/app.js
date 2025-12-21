@@ -1131,7 +1131,7 @@ function navigateTo(url) {
 }
 
 function initHeroActions() {
-    //  Bouton "Découvrir les annonces"
+    //  Bouton "Découvrir les enchères"
     const heroDiscoverBtn = document.getElementById("hero-discover");
     heroDiscoverBtn?.addEventListener("click", () => {
         navigateTo("/annonces");
@@ -1148,6 +1148,12 @@ function initHeroActions() {
             // Si connecté, ouvrir le formulaire de création d'enchère
             navigateTo("/publish");
         }
+    });
+
+    //  Bouton "Enchérissez maintenant" dans la bande promo
+    const homePromoBtn = document.getElementById("home-promo-btn");
+    homePromoBtn?.addEventListener("click", () => {
+        navigateTo("/annonces");
     });
 }
 

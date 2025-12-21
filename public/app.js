@@ -171,7 +171,7 @@ function closeRegisterPanel() {
     detailSection?.classList.add("hidden");
 }
 
-// Ouvre le panneau de publication d'annonce
+// Ouvre le panneau de création d'enchère
 function openPublishPanel() {
     const publishPanel = document.getElementById("publish-panel");
     const publishError = document.getElementById("publish-error");
@@ -193,7 +193,7 @@ function openPublishPanel() {
     detailSection?.classList.add("hidden");
 }
 
-// Ferme le panneau de publication d'annonce
+// Ferme le panneau de création d'enchère
 function closePublishPanel() {
     const publishPanel = document.getElementById("publish-panel");
     if (!publishPanel) return;
@@ -351,7 +351,7 @@ async function handlePublishSubmit(event) {
     event.preventDefault();
     
     if (!authState.user) {
-        alert("Vous devez être connecté pour publier une annonce");
+        alert("Vous devez être connecté pour créer une enchère");
         return;
     }
 
@@ -440,18 +440,18 @@ async function handlePublishSubmit(event) {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            const msg = data.error || data.message || "Erreur lors de la création de l'annonce.";
+            const msg = data.error || data.message || "Erreur lors de la création de l'enchère.";
             errorEl.textContent = escapeHtml(msg); // Échapper les messages du serveur
             errorEl.classList.remove("hidden");
             return;
         }
 
-        // Annonce créée avec succès
+        // Enchère créée avec succès
         errorEl.style.color = "green";
-        errorEl.textContent = "Annonce créée avec succès ! Redirection...";
+        errorEl.textContent = "Enchère créée avec succès ! Redirection...";
         errorEl.classList.remove("hidden");
 
-        // Recharger les annonces et fermer le panneau
+        // Recharger les enchères et fermer le panneau
         setTimeout(() => {
             loadAnnonces();
             closePublishPanel();
@@ -525,19 +525,19 @@ function initAuth() {
         navigateTo("/");
     });
 
-    // Bouton pour publier une annonce
+    // Bouton pour créer une enchère
     menuPublishBtn?.addEventListener("click", () => {
         if (!authState.user) {
-            alert("Vous devez être connecté pour publier une annonce");
+            alert("Vous devez être connecté pour créer une enchère");
             return;
         }
         navigateTo("/publish");
     });
 
-    // Bouton pour voir mes annonces
+    // Bouton pour voir mes enchères
     menuMyItemsBtn?.addEventListener("click", () => {
         if (!authState.user) {
-            alert("Vous devez être connecté pour voir vos annonces");
+            alert("Vous devez être connecté pour voir vos enchères");
             return;
         }
         navigateTo("/mes-annonces");
@@ -569,7 +569,7 @@ function initAnnonceActionButtons(rootElement, annonce) {
     btnMessage?.addEventListener("click", () => {
         runProtectedAction(() => {
             //  ici, plus tard : ouvrir la messagerie
-            alert(`Contacter le vendeur de l'annonce #${annonce.id} (à implémenter)`);
+            alert(`Contacter le vendeur de l'enchère #${annonce.id} (à implémenter)`);
         });
     });
 }
@@ -724,7 +724,7 @@ function getStatusBadge(status) {
     return statusMap[status] || { text: status, class: "status-default" };
 }
 
-// Fonction pour créer une carte d'annonce
+// Fonction pour créer une carte d'enchère
 function createAnnonceCard(item) {
     const statusBadge = getStatusBadge(item.status);
 
@@ -863,7 +863,7 @@ function validateUrl(url) {
     }
 }
 
-// Fonction pour charger les annonces
+// Fonction pour charger les enchères
 async function loadAnnonces() {
     const loadingEl = document.getElementById("loading");
     const errorEl = document.getElementById("error");
@@ -889,7 +889,7 @@ async function loadAnnonces() {
             displayAnnonces(allAnnonces);
         } else {
             allAnnonces = [];
-            containerEl.innerHTML = '<p class="no-annonces">Aucune annonce disponible pour le moment.</p>';
+            containerEl.innerHTML = '<p class="no-annonces">Aucune enchère disponible pour le moment.</p>';
             updateFilterCount(0);
         }
     } catch (error) {
@@ -908,7 +908,7 @@ function displayAnnonces(annonces, containerEl = null) {
     containerEl.innerHTML = "";
 
     if (annonces.length === 0) {
-        containerEl.innerHTML = '<p class="no-annonces">Aucune annonce ne correspond à vos critères de recherche.</p>';
+        containerEl.innerHTML = '<p class="no-annonces">Aucune enchère ne correspond à vos critères de recherche.</p>';
     } else {
         annonces.forEach(item => {
             const card = createAnnonceCard(item);
@@ -924,7 +924,7 @@ function displayAnnonces(annonces, containerEl = null) {
     }
 }
 
-//afficher les détails d'une annonce
+// Afficher les détails d'une enchère
 function showAnnonceDetail(annonceId) {
     const detailSection = document.getElementById("annonce-detail");
     const detailContent = document.getElementById("annonce-detail-content");
@@ -934,7 +934,7 @@ function showAnnonceDetail(annonceId) {
     const item = allAnnonces.find(a => String(a.id) === String(annonceId));
 
     if (!item) {
-        detailContent.innerHTML = "<p>Annonce introuvable.</p>";
+        detailContent.innerHTML = "<p>Enchère introuvable.</p>";
     } else {
         const statusBadge = getStatusBadge(item.status);
 
@@ -1017,7 +1017,7 @@ function initBackButton() {
         navigateTo("/annonces");
         detailSection.classList.add("hidden");
 
-        // On ré-affiche la liste des annonces
+        // On ré-affiche la liste des enchères
         listContainer.classList.remove("hidden");
         filterSection.classList.remove("hidden");
     });
@@ -1032,9 +1032,9 @@ function updateFilterCount(count) {
     const totalCount = allAnnonces.length;
 
     if (count === totalCount) {
-        filterCountEl.textContent = `Affichage de ${count} annonce${count > 1 ? 's' : ''}`;
+        filterCountEl.textContent = `Affichage de ${count} enchère${count > 1 ? 's' : ''}`;
     } else {
-        filterCountEl.textContent = `Affichage de ${count} annonce${count > 1 ? 's' : ''} sur ${totalCount}`;
+        filterCountEl.textContent = `Affichage de ${count} enchère${count > 1 ? 's' : ''} sur ${totalCount}`;
     }
 }
 
@@ -1100,7 +1100,7 @@ function initFilters() {
     document.getElementById("reset-filters").addEventListener("click", resetFilters);
 }
 
-//  Initialise le clic sur les cartes d'annonces
+//  Initialise le clic sur les cartes d'enchères
 function initAnnonceClick() {
     const containerEl = document.getElementById("annonces-container");
 
@@ -1114,7 +1114,7 @@ function initAnnonceClick() {
         if (!card) return;
 
         const annonceId = card.dataset.id;
-        console.log("Annonce cliquée, id =", annonceId);
+        console.log("Enchère cliquée, id =", annonceId);
 
         // Plus tard ici :
         // - changer l'URL
@@ -1135,8 +1135,19 @@ function initHeroActions() {
     const heroDiscoverBtn = document.getElementById("hero-discover");
     heroDiscoverBtn?.addEventListener("click", () => {
         navigateTo("/annonces");
+    });
 
-
+    //  Bouton "Créer une enchère"
+    const heroSellBtn = document.getElementById("hero-sell");
+    heroSellBtn?.addEventListener("click", () => {
+        // Vérifier si l'utilisateur est connecté
+        if (!authState.user) {
+            // Si non connecté, rediriger vers la page de connexion
+            navigateTo("/login");
+        } else {
+            // Si connecté, ouvrir le formulaire de création d'enchère
+            navigateTo("/publish");
+        }
     });
 }
 
@@ -1219,7 +1230,7 @@ async function handleOfferSubmit(event) {
     // Trouver l'item actuel pour vérifier le prix minimum
     const item = allAnnonces.find(a => String(a.id) === String(currentOfferItemId));
     if (!item) {
-        offerError.textContent = "Annonce introuvable";
+        offerError.textContent = "Enchère introuvable";
         offerError.classList.remove("hidden");
         return;
     }
@@ -1404,7 +1415,7 @@ async function loadMyAnnonces() {
         if (data.success && data.items && data.items.length > 0) {
             displayAnnonces(data.items, containerEl);
         } else {
-            containerEl.innerHTML = '<p class="no-annonces">Vous n\'avez pas encore créé d\'annonce.</p>';
+            containerEl.innerHTML = '<p class="no-annonces">Vous n\'avez pas encore créé d\'enchère.</p>';
         }
     } catch (error) {
         console.error("Erreur lors du chargement de vos annonces:", error);

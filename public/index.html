@@ -9,7 +9,7 @@
 <body>
 <header>
     <h1>🏷️ SellUp</h1>
-    <p class="subtitle">Découvrez nos annonces disponibles</p>
+    <p class="subtitle">Plateforme d'enchères en ligne</p>
 
     <div class="auth-area">
         <span id="auth-user-label" class="auth-user-label">Non connecté</span>
@@ -22,8 +22,8 @@
             </button>
 
             <div id="user-menu-panel" class="user-menu-panel">
-                <button class="user-menu-item" id="menu-publish">📝 Publier une annonce</button>
-                <button class="user-menu-item" id="menu-my-items">📦 Mes annonces</button>
+                <button class="user-menu-item" id="menu-publish">📝 Créer une enchère</button>
+                <button class="user-menu-item" id="menu-my-items">📦 Mes enchères</button>
             </div>
         </div>
 
@@ -39,23 +39,23 @@
     <section id="home-page">
     <section class="home-hero">
         <div class="hero-left">
-            <span class="hero-badge">Nouveau • Enchères & bonnes affaires</span>
-            <h2>Vos trouvailles sont sur SellUp</h2>
+            <span class="hero-badge">Nouveau • Enchères en ligne</span>
+            <h2>Vos enchères vous attendent sur SellUp</h2>
             <p>
-                Achetez et vendez en toute simplicité. Découvrez des annonces uniques,
-                négociez les prix et suivez vos enchères en temps réel.
+                Enchérissez et créez des enchères en toute simplicité. Découvrez des objets uniques,
+                participez aux enchères et suivez vos offres en temps réel.
             </p>
             <div class="hero-actions">
-                <button id="hero-discover" class="btn-hero-primary">Découvrir les annonces</button>
-                <button id="hero-sell" class="btn-hero-secondary">Vendre un objet</button>
+                <button id="hero-discover" class="btn-hero-primary">Découvrir les enchères</button>
+                <button id="hero-sell" class="btn-hero-secondary">Créer une enchère</button>
             </div>
         </div>
 
         <div class="hero-right">
-            <div class="hero-banner-tag">Bonnes affaires</div>
+            <div class="hero-banner-tag">Enchères en cours</div>
             <p class="hero-banner-text">
                 High-tech, maison, mode, jeux vidéo…<br />
-                Retrouvez vos articles préférés au meilleur prix.
+                Enchérissez sur vos articles préférés et remportez-les au meilleur prix.
             </p>
         </div>
     </section>
@@ -63,11 +63,11 @@
     <!-- BANDE PROMO -->
     <section class="home-promo">
         <div class="home-promo-left">
-            <h2>Des bonnes affaires mémorables</h2>
-            <p>La tech, la maison, la mode et plus encore, en neuf ou d’occasion.</p>
+            <h2>Des enchères mémorables</h2>
+            <p>La tech, la maison, la mode et plus encore, en neuf ou d'occasion. Enchérissez dès maintenant !</p>
         </div>
         <div class="home-promo-right">
-            <button class="home-promo-btn">Profitez-en</button>
+            <button class="home-promo-btn">Enchérissez maintenant</button>
         </div>
     </section>
 
@@ -111,7 +111,7 @@
         <!-- SECTION FILTRES -->
         <section class="home-section">
             <div id="filter" class="filters-section">
-                <h2>🔍 Filtrer les annonces</h2>
+                <h2>🔍 Filtrer les enchères</h2>
                 <div class="filters-grid">
                     <div class="filter-group">
                         <label for="search-input">Recherche</label>
@@ -154,10 +154,10 @@
         <!-- SECTION LISTE D'ANNONCES -->
         <section class="home-section">
             <div class="home-section-header">
-                <h2 class="home-section-title">Toutes les annonces</h2>
+                <h2 class="home-section-title">Toutes les enchères</h2>
             </div>
 
-            <div id="loading" class="loading">Chargement des annonces...</div>
+            <div id="loading" class="loading">Chargement des enchères...</div>
             <div id="error" class="error" style="display: none;"></div>
 
             <div id="annonces-container" class="annonces-container"></div>
@@ -215,12 +215,12 @@
         </form>
     </section>
 
-    <!-- Formulaire de création d'annonce (caché par défaut) -->
+    <!-- Formulaire de création d'enchère (caché par défaut) -->
     <section id="publish-panel" class="publish-panel hidden">
-        <h2>Créer une nouvelle annonce</h2>
+        <h2>Créer une nouvelle enchère</h2>
         <form id="publish-form" class="publish-form">
             <div class="form-group">
-                <label for="publish-title">Titre de l'annonce</label>
+                <label for="publish-title">Titre de l'enchère</label>
                 <input type="text" id="publish-title" placeholder="Ex: iPhone 13 Pro" required />
             </div>
             <div class="form-group">
@@ -242,7 +242,7 @@
             <div class="form-group">
                 <label for="publish-image-url">URL de l'image</label>
                 <input type="url" id="publish-image-url" placeholder="https://exemple.com/image.jpg" />
-                <p class="form-hint">Entrez l'URL d'une image pour votre annonce</p>
+                <p class="form-hint">Entrez l'URL d'une image pour votre enchère</p>
             </div>
             <div class="form-group">
                 <label for="publish-end-date">Fin de l'enchère</label>
@@ -250,26 +250,26 @@
             </div>
             <p id="publish-error" class="publish-error hidden"></p>
             <div class="publish-actions">
-                <button type="submit" class="btn-primary">Publier l'annonce</button>
+                <button type="submit" class="btn-primary">Créer l'enchère</button>
                 <button type="button" id="publish-cancel" class="btn-secondary">Annuler</button>
             </div>
         </form>
     </section>
 </main>
 
-<!-- Page de détail d'une annonce (cachée par défaut) -->
+<!-- Page de détail d'une enchère (cachée par défaut) -->
 <section id="annonce-detail" class="annonce-detail hidden">
-    <button id="back-to-list" class="btn-back">← Retour aux annonces</button>
+    <button id="back-to-list" class="btn-back">← Retour aux enchères</button>
     <div id="annonce-detail-content"></div>
 </section>
 
-<!-- Page Mes annonces (cachée par défaut) -->
+<!-- Page Mes enchères (cachée par défaut) -->
 <section id="mes-annonces-page" class="mes-annonces-page hidden">
     <div class="mes-annonces-header">
-        <h2>📦 Mes annonces</h2>
+        <h2>📦 Mes enchères</h2>
         <button id="back-from-mes-annonces" class="btn-back">← Retour</button>
     </div>
-    <div id="mes-annonces-loading" class="loading">Chargement de vos annonces...</div>
+    <div id="mes-annonces-loading" class="loading">Chargement de vos enchères...</div>
     <div id="mes-annonces-error" class="error" style="display: none;"></div>
     <div id="mes-annonces-container" class="annonces-container"></div>
 </section>

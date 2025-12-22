@@ -11,8 +11,11 @@ const jwt = require("jsonwebtoken");
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-a-changer";
 
 // Durées des tokens
-const ACCESS_TOKEN_EXPIRES_IN = "1h";  // 1 heure
-const REFRESH_TOKEN_EXPIRES_IN = "7d"; // 7 jours
+const ACCESS_TOKEN_EXPIRES_IN =
+    process.env.JWT_ACCESS_EXPIRES || "1h";
+
+const REFRESH_TOKEN_EXPIRES_IN =
+    process.env.JWT_REFRESH_EXPIRES || "7d";
 
 //helper pour faire des requêtes SQL avec des Promises
 function runQuery(sql, params = []) {

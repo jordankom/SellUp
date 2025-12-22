@@ -5,6 +5,7 @@
 // - Sert les fichiers statiques du frontend
 // - Monte les routes API sous /api
 // =======================================
+require("dotenv").config();
 
 const express = require("express");
 const path = require("path");
@@ -41,7 +42,7 @@ const io = new Server(server, {
     }
 });
 
-// Tu peux changer le port via une variable d'environnement si besoin
+
 const PORT = process.env.PORT || 3000;
 
 // Exporter io pour l'utiliser dans les contrôleurs

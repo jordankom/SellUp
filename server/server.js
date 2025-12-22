@@ -49,7 +49,7 @@ app.set("io", io);
 
 // ----- MIDDLEWARES GLOBAUX ----- //
 
-// ⚠️ SÉCURITÉ : Helmet sécurise les en-têtes HTTP pour protéger contre diverses vulnérabilités
+//  SÉCURITÉ : Helmet sécurise les en-têtes HTTP pour protéger contre diverses vulnérabilités
 // Helmet configure automatiquement plusieurs en-têtes de sécurité :
 // - X-Content-Type-Options: empêche le "MIME sniffing"
 // - X-Frame-Options: protège contre les attaques de clickjacking
@@ -70,7 +70,7 @@ app.use(helmet({
 }));
 
 // Autorise les requêtes venant d'autres origines (utile pour fetch)
-// ⚠️ SÉCURITÉ : Limiter aux origines autorisées uniquement
+//  SÉCURITÉ : Limiter aux origines autorisées uniquement
 const allowedOrigins = process.env.ALLOWED_ORIGINS 
     ? process.env.ALLOWED_ORIGINS.split(',') 
     : ['http://localhost:3000', 'http://127.0.0.1:3000'];

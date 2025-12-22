@@ -5,6 +5,7 @@
     "express": "^5.2.1",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
+    "socket.io": "^4.8.2",
     "sqlite3": "^5.1.7"
   },
   "devDependencies": {
@@ -15,6 +16,5 @@
     "dev": "nodemon server/server.js",
     "init": "node server/db/init.js",
     "seed-items": "node server/db/seed-items.js"
-
   }
 }

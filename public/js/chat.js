@@ -12,6 +12,12 @@ let socketConnected = false;
 
 // Initialiser la connexion Socket.IO
 function initSocketConnection() {
+
+    if (typeof io === "undefined") {
+        console.warn("Socket.IO non chargé → chat désactivé pour l'instant.");
+        return;
+    }
+
     if (!authState.user || !authState.accessToken) {
         return;
     }
@@ -527,7 +533,7 @@ function displayReceivedMessages(conversations, containerEl) {
                     <div class="message-conversation-header">
                         <div>
                             <div class="message-item-title">${escapeHtml(conv.item_title)}</div>
-                            <div class="message-meta">
+                            <div class="message-meta" onclick="openChatModal()">
                                 <span>${conv.is_seller ? '👤' : '🛒'} ${roleLabel}</span>
                                 <span>💬 ${escapeHtml(conv.other_user_username || 'Anonyme')}</span>
                             </div>

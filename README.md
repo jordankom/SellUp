@@ -158,7 +158,7 @@ Le projet est accessible sur :
 * Publication et gestion d’annonces
 * Enchères en temps réel
 * Messagerie vendeur ↔ acheteur
-* Mise à jour en temps réel (Socket.IO)
+
 
 ---
 

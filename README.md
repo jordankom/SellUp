@@ -1,4 +1,13 @@
 # SellUp – Plateforme d’enchères et de petites annonces
+---
+
+## 🎥 Vidéo de démonstration
+
+👉 **Lien vers la vidéo de démonstration :**
+
+*https://youtu.be/LHESHdZWmk4*
+
+---
 
 ## 📌 Présentation du projet
 
@@ -141,13 +150,7 @@ Le projet est accessible sur :
 
 ---
 
-## 🎥 Vidéo de démonstration
 
-👉 **Lien vers la vidéo de démonstration :**
-
-*https://youtu.be/LHESHdZWmk4*
-
----
 
 ## ✨ Fonctionnalités principales
 
